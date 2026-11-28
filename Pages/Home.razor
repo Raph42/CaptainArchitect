@@ -508,7 +508,7 @@
             }
 
 
-<!-- =========================================================================
+            <!-- =========================================================================
                  MENU CONTEXTUEL FAÇON WINDOWS (CLIC DROIT SUR LE DIAGRAMME)
                  ========================================================================= -->
             @if (_contextMenuVisible)
@@ -589,6 +589,93 @@
                         </span>
                         <span class="win-context-shortcut">Del</span>
                     </button>
+
+                </div>
+            }
+
+
+            <!-- =========================================================================
+                 MENU RAPIDE RESSOURCE (CLIC DROIT SUR ICÔNE OU TUYAU RELÂCHÉ DANS LE VIDE)
+                 ========================================================================= -->
+            @if (_quickNodeMenuVisible && !string.IsNullOrWhiteSpace(_quickNodeProductId))
+            {
+                <!-- Fond transparent pour fermer le menu au clic extérieur -->
+                <div class="win-context-backdrop"
+                     @onpointerdown="CloseQuickNodeMenu"
+                     @oncontextmenu="CloseQuickNodeMenu"
+                     @oncontextmenu:preventDefault="true">
+                </div>
+
+                <!-- Menu contextuel positionné sous le curseur -->
+                <div class="win-context-menu"
+                     style="@QuickNodeMenuStyle"
+                     @onpointerdown:stopPropagation="true"
+                     @oncontextmenu:preventDefault="true"
+                     @oncontextmenu:stopPropagation="true">
+
+                    <!-- En-tête rappelant l'icône et le nom de la ressource ciblée -->
+                    <div class="d-flex align-center gap-2 px-2 py-1" style="border-bottom: 1px solid #3f3f46; margin-bottom: 2px;">
+                        <ResourceBadge ProductId="@_quickNodeProductId" />
+                        <div class="d-flex flex-column" style="min-width: 0;">
+                            <span style="font-size: 0.78rem; font-weight: 700; color: #f4f4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                @QuickNodeProductName
+                            </span>
+                            <span style="font-size: 0.66rem; color: #38bdf8;">
+                                @(_quickNodeSourcePort != null ? "Create & Connect" : "Quick Add")
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Option 1 : Créer un Storage (et le connecter si on vient d'un tuyau) -->
+                    <button type="button"
+                            class="win-context-item"
+                            @onclick="CreateQuickStorageAsync">
+                        <span class="win-context-left">
+                            <MudIcon Icon="@Icons.Material.Filled.Inventory2" Size="MudBlazor.Size.Small" Style="color: #38bdf8; font-size: 16px;" />
+                            <span>@(_quickNodeSourcePort != null ? "Create & Connect Storage" : "Add Storage")</span>
+                        </span>
+                    </button>
+
+                    <!-- Option 2 : Créer un Export Bus (affiché si clic sur badge OU tuyau tiré depuis une sortie) -->
+                    @if (_quickNodeSourcePort == null || _quickNodeSourcePort.Direction == PortDirection.Output)
+                    {
+                        <button type="button"
+                                class="win-context-item"
+                                @onclick="CreateQuickExportBusAsync">
+                            <span class="win-context-left">
+                                <MudIcon Icon="@Icons.Material.Filled.Output" Size="MudBlazor.Size.Small" Style="color: #c084fc; font-size: 16px;" />
+                                <span>@(_quickNodeSourcePort != null ? "Create & Connect Export Bus" : "Add Export Bus")</span>
+                            </span>
+                        </button>
+                    }
+
+                    <!-- Option 3 : Créer un Import Bus (si un Export existe déjà pour cette ressource) -->
+                    @if (_quickNodeSourcePort == null || _quickNodeSourcePort.Direction == PortDirection.Input)
+                    {
+                        var matchingExports = GetAllExportPortals()
+                            .Where(x => string.Equals(x.Portal.ProductId, _quickNodeProductId, StringComparison.OrdinalIgnoreCase))
+                            .ToList();
+
+                        @if (matchingExports.Count > 0)
+                        {
+                            <div class="win-context-separator"></div>
+
+                            @foreach (var exp in matchingExports)
+                            {
+                                <button type="button"
+                                        class="win-context-item"
+                                        @onclick="@(() => CreateQuickImportBusAsync(exp.Portal))">
+                                    <span class="win-context-left">
+                                        <MudIcon Icon="@Icons.Material.Filled.Input" Size="MudBlazor.Size.Small" Style="color: #4ade80; font-size: 16px;" />
+                                        <span>
+                                            @(_quickNodeSourcePort != null ? "Connect Import:" : "Import:")
+                                            <strong>@exp.Portal.ChannelName</strong>
+                                        </span>
+                                    </span>
+                                </button>
+                            }
+                        }
+                    }
 
                 </div>
             }
@@ -1786,6 +1873,225 @@
 
 
 
+    // =========================================================================
+    // MENU RAPIDE D'AJOUT DE STORAGE / BUS (CLIC DROIT BADGE OU CÂBLE DANS LE VIDE)
+    // =========================================================================
+    private bool _quickNodeMenuVisible = false;
+    private string _quickNodeProductId = string.Empty;
+    private ResourcePortModel? _quickNodeSourcePort = null;
+    private double _quickNodeMenuX;
+    private double _quickNodeMenuY;
+    private Blazor.Diagrams.Core.Geometry.Point? _quickNodeDropCanvasPoint;
+
+    private string QuickNodeProductName =>
+        ProductDict.TryGetValue(_quickNodeProductId, out var prod) && !string.IsNullOrWhiteSpace(prod.Name)
+            ? prod.Name
+            : _quickNodeProductId;
+
+    private string QuickNodeMenuStyle =>
+        FormattableString.Invariant($"left: {_quickNodeMenuX:0.##}px; top: {_quickNodeMenuY:0.##}px;");
+
+    /// <summary>
+    /// Calcule la position du menu flottant dans le repère du conteneur du canvas
+    /// à partir des coordonnées écran (ClientX, ClientY) du curseur.
+    /// </summary>
+    private void SetQuickMenuScreenPosition(double clientX, double clientY)
+    {
+        if (Diagram == null) return;
+
+        // Convertit les coordonnées écran en coordonnées canvas puis en pixels locaux du conteneur
+        var canvasPt = Diagram.GetRelativeMousePoint(clientX, clientY);
+        _quickNodeDropCanvasPoint = canvasPt;
+
+        double localX = (canvasPt.X * Diagram.Zoom) + Diagram.Pan.X;
+        double localY = (canvasPt.Y * Diagram.Zoom) + Diagram.Pan.Y;
+
+        double maxWidth = (Diagram.Container?.Width ?? 1000.0) - 235.0;
+        double maxHeight = (Diagram.Container?.Height ?? 700.0) - 180.0;
+
+        _quickNodeMenuX = Math.Clamp(localX, 8.0, Math.Max(8.0, maxWidth));
+        _quickNodeMenuY = Math.Clamp(localY, 8.0, Math.Max(8.0, maxHeight));
+    }
+
+    /// <summary>
+    /// Option 1 : Ouvre le menu rapide lors d'un clic droit sur un <ResourceBadge>.
+    /// </summary>
+    private void HandleResourceBadgeContextMenu(string productId, double clientX, double clientY)
+    {
+        if (Diagram == null || string.IsNullOrWhiteSpace(productId)) return;
+
+        _contextMenuVisible = false;
+        _quickNodeProductId = productId;
+        _quickNodeSourcePort = null; // Pas de câble à raccorder, simple pose centrée
+        SetQuickMenuScreenPosition(clientX, clientY);
+        _quickNodeMenuVisible = true;
+
+        InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Option 2 : Ouvre le menu rapide lorsqu'un tuyau tiré depuis un port est relâché dans le vide.
+    /// </summary>
+    private async Task OpenQuickNodeMenuFromDroppedLinkAsync(ResourcePortModel sourcePort, double clientX, double clientY)
+    {
+        // Attend la fin du cycle PointerUp pour éviter que le relâchement ferme immédiatement le menu
+        await Task.Yield();
+
+        if (Diagram == null || sourcePort == null) return;
+
+        _contextMenuVisible = false;
+        _quickNodeProductId = sourcePort.ProductId;
+        _quickNodeSourcePort = sourcePort;
+        SetQuickMenuScreenPosition(clientX, clientY);
+        _quickNodeMenuVisible = true;
+
+        StateHasChanged();
+    }
+
+    private void CloseQuickNodeMenu()
+    {
+        _quickNodeMenuVisible = false;
+        _quickNodeSourcePort = null;
+    }
+
+    /// <summary>
+    /// Calcule le point d'apparition du nouveau nœud :
+    /// - Si déclenché depuis un câble relâché dans le vide : au bout du curseur.
+    /// - Si déclenché depuis un clic droit sur un badge : centré dans la vue (avec décalage cascade).
+    /// </summary>
+    private Blazor.Diagrams.Core.Geometry.Point GetQuickNodeSpawnPoint(double nodeWidth, double nodeHeight)
+    {
+        if (_quickNodeSourcePort != null && _quickNodeDropCanvasPoint != null)
+        {
+            // Place le port d'entrée (à gauche) ou de sortie (à droite) juste au niveau du curseur
+            double offsetX = _quickNodeSourcePort.Direction == PortDirection.Output ? 0.0 : -nodeWidth;
+            return new Blazor.Diagrams.Core.Geometry.Point(
+                _quickNodeDropCanvasPoint.X + offsetX,
+                _quickNodeDropCanvasPoint.Y - (nodeHeight / 2.0)
+            );
+        }
+
+        return GetCenteredSpawnPoint(nodeWidth, nodeHeight);
+    }
+
+    /// <summary>
+    /// Crée automatiquement le tuyau entre le port d'origine (si présent) et le port compatible du nouveau nœud.
+    /// </summary>
+    private void AutoConnectQuickNode(NodeModel createdNode, ResourcePortModel? sourcePort)
+    {
+        if (Diagram == null || sourcePort == null) return;
+
+        // Cherche sur le nouveau nœud le port de direction opposée et de même ProductId
+        var oppositeDirection = sourcePort.Direction == PortDirection.Output
+            ? PortDirection.Input
+            : PortDirection.Output;
+
+        var targetPort = createdNode.Ports.OfType<ResourcePortModel>()
+            .FirstOrDefault(p => p.Direction == oppositeDirection &&
+                                 string.Equals(p.ProductId, sourcePort.ProductId, StringComparison.OrdinalIgnoreCase));
+
+        if (targetPort == null) return;
+
+        // Respecte toujours le sens logique : Port Output -> Port Input
+        var outPort = sourcePort.Direction == PortDirection.Output ? sourcePort : targetPort;
+        var inPort = sourcePort.Direction == PortDirection.Input ? sourcePort : targetPort;
+
+        var link = new ResourceLinkModel(new SinglePortAnchor(outPort), new SinglePortAnchor(inPort));
+
+        if (ProductDict.TryGetValue(outPort.ProductId, out var prod) && !string.IsNullOrWhiteSpace(prod.Color))
+        {
+            link.Color = prod.Color;
+        }
+
+        Diagram.Links.Add(link);
+    }
+
+    /// <summary>
+    /// Action du menu rapide : Crée un Storage (et le connecte si tiré depuis un câble).
+    /// </summary>
+    private async Task CreateQuickStorageAsync()
+    {
+        var productId = _quickNodeProductId;
+        var sourcePort = _quickNodeSourcePort;
+        var pos = GetQuickNodeSpawnPoint(260.0, 100.0);
+
+        CloseQuickNodeMenu();
+
+        if (string.IsNullOrWhiteSpace(productId)) return;
+
+        var storageNode = new StorageNodeModel(productId, pos);
+        await SpawnAndSelectNodeAsync(storageNode);
+
+        if (sourcePort != null)
+        {
+            AutoConnectQuickNode(storageNode, sourcePort);
+            FlowEngine.RecalculateFlows(Tabs, ResourceService);
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>
+    /// Action du menu rapide : Crée un portail Export Bus (et le connecte si tiré depuis une sortie).
+    /// </summary>
+    private async Task CreateQuickExportBusAsync()
+    {
+        var productId = _quickNodeProductId;
+        var sourcePort = _quickNodeSourcePort;
+        var pos = GetQuickNodeSpawnPoint(285.0, 90.0);
+
+        CloseQuickNodeMenu();
+
+        if (string.IsNullOrWhiteSpace(productId)) return;
+
+        var prodName = ProductDict.TryGetValue(productId, out var prod) ? prod.Name : productId;
+        var exportNode = new PortalNodeModel(
+            PortalDirection.Export,
+            productId,
+            channelName: $"{prodName} ({ActiveTab.Name})",
+            position: pos
+        );
+
+        await SpawnAndSelectNodeAsync(exportNode);
+
+        if (sourcePort != null)
+        {
+            AutoConnectQuickNode(exportNode, sourcePort);
+            FlowEngine.RecalculateFlows(Tabs, ResourceService);
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>
+    /// Action du menu rapide : Crée un portail Import Bus relié au canal choisi (et le connecte si tiré depuis une entrée).
+    /// </summary>
+    private async Task CreateQuickImportBusAsync(PortalNodeModel sourceExport)
+    {
+        var sourcePort = _quickNodeSourcePort;
+        var pos = GetQuickNodeSpawnPoint(285.0, 90.0);
+
+        CloseQuickNodeMenu();
+
+        if (sourceExport == null) return;
+
+        var importNode = new PortalNodeModel(
+            PortalDirection.Import,
+            sourceExport.ProductId,
+            channelName: sourceExport.ChannelName,
+            position: pos,
+            sourceExportPortalId: sourceExport.Id
+        );
+
+        await SpawnAndSelectNodeAsync(importNode);
+
+        if (sourcePort != null)
+        {
+            AutoConnectQuickNode(importNode, sourcePort);
+            FlowEngine.RecalculateFlows(Tabs, ResourceService);
+            StateHasChanged();
+        }
+    }
+
+
 
     // =========================================================================
     // ANTI-REBOND (DEBOUNCE) : Évite d'exécuter RecalculateFlows 5 fois de suite
@@ -2084,16 +2390,47 @@
         // =========================================================================
         diag.UnregisterBehavior<KeyboardShortcutsBehavior>();
 
+
+        // Mémorise le câble en cours de tirage pour détecter s'il est relâché dans le vide
+        ResourceLinkModel? pendingDraggedLink = null;
+        ResourcePortModel? pendingSourcePort = null;
+
+        // Mémorise le port d'origine lorsqu'un câble non raccordé vient d'être supprimé au relâchement
+        // (Blazor.Diagrams déclenche Links.Removed juste avant notre abonné PointerUp)
+        ResourcePortModel? droppedOrphanSourcePort = null;
+        long droppedOrphanTimestamp = 0;
+
         // =========================================================================
         // ABONNEMENTS OPTIMISÉS : Recalcul UNIQUEMENT lors des vraies modifications
         // (Suppression de link.Changed pour éviter les 60 recalculs/sec pendant le drag)
         // =========================================================================
         diag.Links.Added += link =>
         {
+            // Réinitialise toute ancienne détection inaboutie
+            droppedOrphanSourcePort = null;
+
+            // Si le lien vient d'être créé par tirage depuis un port (pas encore raccordé à un port cible)
+            if (link is ResourceLinkModel resLink &&
+                resLink.Source is SinglePortAnchor srcAnchor &&
+                srcAnchor.Port is ResourcePortModel srcPort &&
+                resLink.Target is not SinglePortAnchor)
+            {
+                pendingDraggedLink = resLink;
+                pendingSourcePort = srcPort;
+            }
+
             // Recalcul quand le lien s'accroche définitivement sur le port cible
             // (hors chargement de fichier)
             link.TargetAttached += _ =>
             {
+                // Le lien s'est bien accroché sur un port : ce n'est plus un abandon dans le vide
+                if (pendingDraggedLink == link)
+                {
+                    pendingDraggedLink = null;
+                    pendingSourcePort = null;
+                    droppedOrphanSourcePort = null;
+                }
+
                 // Évite les recalculs pendant LoadDiagram
                 if (_isBulkUpdating) return;
 
@@ -2102,12 +2439,70 @@
             };
         };
 
+
         // Recalcul lorsqu'une liaison est supprimée (regroupé via RequestFlowRecalculationAsync)
         diag.Links.Removed += link =>
         {
+            // Si le lien supprimé est celui qui était en cours de tirage sans cible valide :
+            // on transfère son port d'origine vers droppedOrphanSourcePort pour que PointerUp le récupère
+            if (pendingDraggedLink == link)
+            {
+                // Vérifie que le lien n'était pas déjà raccordé à un port cible
+                if (link.Target is not SinglePortAnchor && pendingSourcePort != null)
+                {
+                    droppedOrphanSourcePort = pendingSourcePort;
+                    droppedOrphanTimestamp = Environment.TickCount64;
+                }
+
+                pendingDraggedLink = null;
+                pendingSourcePort = null;
+                return;
+            }
+
             if (_isBulkUpdating) return;
             _ = RequestFlowRecalculationAsync();
         };
+
+
+        // Événement natif de Blazor.Diagrams déclenché à chaque relâchement de bouton souris sur le canvas
+        diag.PointerUp += (model, e) =>
+        {
+            if (_isBulkUpdating) return;
+
+            // Récupère le port d'origine soit depuis un lien encore actif, soit depuis celui que
+            // LinkCreationBehavior vient tout juste de retirer lors du relâchement dans le vide (< 200 ms)
+            ResourcePortModel? sourcePortToConnect = null;
+
+            if (pendingDraggedLink != null && pendingSourcePort != null && pendingDraggedLink.Target is not SinglePortAnchor)
+            {
+                sourcePortToConnect = pendingSourcePort;
+            }
+            else if (droppedOrphanSourcePort != null && (Environment.TickCount64 - droppedOrphanTimestamp) < 200)
+            {
+                sourcePortToConnect = droppedOrphanSourcePort;
+            }
+
+            pendingDraggedLink = null;
+            pendingSourcePort = null;
+            droppedOrphanSourcePort = null;
+
+            if (sourcePortToConnect != null)
+            {
+                // Évite d'ouvrir le menu lors d'un simple clic accidentel sur le port sans déplacement (< 15 px)
+                var dropCanvasPt = diag.GetRelativeMousePoint(e.ClientX, e.ClientY);
+                var portCenter = sourcePortToConnect.MiddlePosition;
+                double dragDistance = Math.Sqrt(Math.Pow(dropCanvasPt.X - portCenter.X, 2) + Math.Pow(dropCanvasPt.Y - portCenter.Y, 2));
+
+                // Ouvre le menu rapide uniquement si le relâchement a eu lieu dans le vide
+                // (en dehors d'un port et en dehors de la machine d'origine)
+                if (dragDistance > 15.0 && model is not PortModel && model != sourcePortToConnect.Parent)
+                {
+                    _ = OpenQuickNodeMenuFromDroppedLinkAsync(sourcePortToConnect, e.ClientX, e.ClientY);
+                }
+            }
+        };
+
+
 
         // Recalcul lorsqu'une machine ou un stockage est supprimé (regroupé via RequestFlowRecalculationAsync)
         diag.Nodes.Removed += node =>
@@ -2184,6 +2579,9 @@
 
         // Abonnement au clic sur l'icône d'aide (?) située dans la barre supérieure MainLayout
         ResourceService.OnHelpRequested += HandleHelpRequested;
+
+        // Abonnement au clic droit sur un badge de ressource pour ouvrir le menu rapide Storage / Bus
+        ResourceService.OnResourceContextMenuRequested += HandleResourceBadgeContextMenu;
 
         // 5. Calcul initial des flux
         FlowEngine.RecalculateFlows(Tabs, ResourceService);
@@ -2774,6 +3172,7 @@
         ResourceService.OnGlobalStatsChanged -= HandleGlobalStatsChanged;
         ResourceService.OnResourceFilterRequested -= HandleResourceFilterRequested;
         ResourceService.OnHelpRequested -= HandleHelpRequested;
+        ResourceService.OnResourceContextMenuRequested -= HandleResourceBadgeContextMenu;
     }
 
 
@@ -3488,6 +3887,7 @@
         _boxCurrentClientX = e.ClientX;
         _boxCurrentClientY = e.ClientY;
     }
+
 
     private void OnCanvasPointerUp(PointerEventArgs e)
     {

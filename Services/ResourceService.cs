@@ -139,4 +139,28 @@ public class ResourceService
         OnHelpRequested?.Invoke();
     }
 
+
+
+    // =========================================================================
+    // Menu rapide d'ajout de Storage / Bus au clic droit sur un ResourceBadge
+    // =========================================================================
+
+    /// <summary>
+    /// Événement déclenché lors d'un clic droit sur un badge de ressource sur le diagramme
+    /// (fournit l'identifiant du produit ainsi que les coordonnées ClientX et ClientY du curseur).
+    /// </summary>
+    public event Action<string, double, double>? OnResourceContextMenuRequested;
+
+    /// <summary>
+    /// Demande à Home.razor d'ouvrir le menu contextuel rapide (Storage / Export Bus / Import Bus)
+    /// pour la ressource cliquée à la position écran du curseur.
+    /// </summary>
+    public void RequestResourceContextMenu(string productId, double clientX, double clientY)
+    {
+        if (!string.IsNullOrWhiteSpace(productId))
+        {
+            OnResourceContextMenuRequested?.Invoke(productId, clientX, clientY);
+        }
+    }
+
 }

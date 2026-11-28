@@ -137,12 +137,19 @@
         ResourceService.SelectFilterResource(EffectiveId, Direction);
     }
 
-    // Déclenché au clic droit sur l'icône de la ressource
-    private async Task HandleRightClick()
+    // Clic droit :
+    // - Si un comportement spécifique est fourni (bilan droit), on l'exécute.
+    // - Sinon, on ouvre le menu rapide d'ajout de Storage / Bus pour cette ressource.
+    private async Task HandleRightClick(MouseEventArgs e)
     {
         if (OnRightClick.HasDelegate)
         {
             await OnRightClick.InvokeAsync();
         }
+        else
+        {
+            ResourceService.RequestResourceContextMenu(ProductId, e.ClientX, e.ClientY);
+        }
     }
+
 }
