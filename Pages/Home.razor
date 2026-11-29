@@ -200,7 +200,7 @@
 
             <!-- Filtres : Tout / Entrées / Sorties -->
             <MudToggleGroup T="ResourceFilterMode"
-                            @bind-Value="_filterMode"
+                            @bind-Value="FilterMode"
                             Color="Color.Primary"
                             CheckMark="false"
                             FixedContent="true"
@@ -215,9 +215,9 @@
 
         <!-- 2. ZONE SCROLLABLE DE LA LISTE DES RECETTES -->
         <div class="recipes-list flex-grow-1" style="overflow-y: auto; min-height: 0;">
-            @if (FilteredRecipes != null)
+            @if (_cachedFilteredRecipes != null)
             {
-                <Virtualize Items="@FilteredRecipes.ToList()" Context="recipe">
+                <Virtualize Items="@_cachedFilteredRecipes.ToList()" Context="recipe">
                     <MudCard Class="mb-2 recipe-card" Outlined="true">
                         <MudCardContent Class="pa-2">
 
@@ -481,11 +481,13 @@
 
 
         <!-- 2. ZONE DU CANVAS DE L'ONGLET ACTIF -->
+        <!-- OPTIMISATION : onpointermove et onpointerup ne sont branchés que pendant _isBoxSelecting (Shift + glisser)
+             afin d'éviter 60 re-rendus Blazor/sec lors d'un déplacement normal sur le diagramme -->
         <div class="flex-grow-1 w-100 position-relative"
              style="min-height: 0; overflow: hidden;"
              @onpointerdown="OnCanvasPointerDown"
-             @onpointermove="OnCanvasPointerMove"
-             @onpointerup="OnCanvasPointerUp"
+             @onpointermove="@(_isBoxSelecting ? (Action<PointerEventArgs>)OnCanvasPointerMove : null)"
+             @onpointerup="@(_isBoxSelecting ? (Action<PointerEventArgs>)OnCanvasPointerUp : null)"
              @oncontextmenu="OnCanvasContextMenu"
              @oncontextmenu:preventDefault="true">
 
@@ -1422,7 +1424,18 @@
     /* Fluidifie le rendu des tracés SVG des câbles */
     .diagram-container svg path {
         shape-rendering: geometricPrecision;
+
     }
+
+
+    /* Promotion sur calque GPU des couches HTML et SVG de Blazor.Diagrams
+       pour un déplacement (Pan) et un zoom fluides même avec des centaines d'éléments */
+    ::deep .diagram-html-layer,
+    ::deep .diagram-svg-layer {
+        will-change: transform;
+        backface-visibility: hidden;
+    }
+
 
     /* Bouton flottant en haut à droite pour ouvrir le bilan */
     .summary-toggle-btn {
@@ -1692,7 +1705,27 @@
     private List<Product> _allProducts = new();
     private Product? _selectedProduct;
 
+    
+    // Callback mis en cache une seule fois pour éviter de notifier inutilement les composants enfants via CascadingValue
+    private EventCallback<string> _selectTabCallback;
+
+    // Liste mise en cache des recettes filtrées (évite de refiltrer et d'allouer une liste à chaque rendu)
+    private List<Recipe>? _cachedFilteredRecipes;
+
     private ResourceFilterMode _filterMode = ResourceFilterMode.All;
+    private ResourceFilterMode FilterMode
+    {
+        get => _filterMode;
+        set
+        {
+            if (_filterMode != value)
+            {
+                _filterMode = value;
+                RefreshFilteredRecipes();
+            }
+        }
+    }
+
 
     // Historique des recherches + mémorisation des images introuvables (sans JS inline)
     private readonly List<Product> _recentProducts = new();
@@ -2152,38 +2185,51 @@
     private IEnumerable<Product> FilteredPortalProducts => FilterProductsByText(_portalFilterText);
 
 
-    // Propriété de filtrage des recettes
-    private IEnumerable<Recipe>? FilteredRecipes =>
-        Recipes?.Where(r =>
+    /// <summary>
+    /// Recalcule et met en cache la liste des recettes filtrées uniquement lorsque
+    /// les critères de recherche ou le mode (All / Input / Output) changent.
+    /// </summary>
+    private void RefreshFilteredRecipes()
+    {
+        if (Recipes == null)
         {
-            // 1. Si aucun texte n'est validé et aucun produit sélectionné, on affiche tout
-            if (string.IsNullOrWhiteSpace(_searchQuery) && _selectedProduct == null)
-                return true;
+            _cachedFilteredRecipes = null;
+            return;
+        }
 
-            var query = _searchQuery.Trim();
+        // 1. Si aucun texte n'est validé et aucun produit sélectionné, on affiche tout
+        if (string.IsNullOrWhiteSpace(_searchQuery) && _selectedProduct == null)
+        {
+            _cachedFilteredRecipes = Recipes;
+            return;
+        }
 
-            // 2. Critère de correspondance :
-            // - Si un produit précis a été cliqué dans la liste ou sur une machine -> Égalité stricte sur son Id
-            // - Sinon (recherche validée par Entrée) -> Recherche souple avec Contains (Iron trouvera Iron, IronOre, IronScrap...)
-            Func<string?, bool> matchesCriteria = (productId) =>
+        var query = _searchQuery.Trim();
+
+        // 2. Critère de correspondance :
+        // - Si un produit précis a été cliqué dans la liste ou sur une machine -> Égalité stricte sur son Id
+        // - Sinon (recherche validée par Entrée) -> Recherche souple avec Contains (Iron trouvera Iron, IronOre, IronScrap...)
+        bool MatchesCriteria(string? productId)
+        {
+            if (string.IsNullOrWhiteSpace(productId)) return false;
+
+            if (_selectedProduct != null)
             {
-                if (string.IsNullOrWhiteSpace(productId)) return false;
+                // Égalité exacte : seulement le produit sélectionné
+                return string.Equals(productId, _selectedProduct.Id, StringComparison.OrdinalIgnoreCase);
+            }
+            else
+            {
+                // Recherche large par sous-chaîne sur l'ID
+                return productId.Contains(query, StringComparison.OrdinalIgnoreCase);
+            }
+        }
 
-                if (_selectedProduct != null)
-                {
-                    // Égalité exacte : seulement le produit sélectionné
-                    return string.Equals(productId, _selectedProduct.Id, StringComparison.OrdinalIgnoreCase);
-                }
-                else
-                {
-                    // Recherche large par sous-chaîne sur l'ID
-                    return productId.Contains(query, StringComparison.OrdinalIgnoreCase);
-                }
-            };
-
+        _cachedFilteredRecipes = Recipes.Where(r =>
+        {
             // 3. Vérification sur les entrées et les sorties
-            bool matchesInput = r.Inputs.Any(i => matchesCriteria(i.ProductId));
-            bool matchesOutput = r.Outputs.Any(o => matchesCriteria(o.ProductId));
+            bool matchesInput = r.Inputs.Any(i => MatchesCriteria(i.ProductId));
+            bool matchesOutput = r.Outputs.Any(o => MatchesCriteria(o.ProductId));
 
             // 4. Correspondance sur le nom de la recette (uniquement en saisie manuelle et mode Tout)
             bool matchesName = _selectedProduct == null &&
@@ -2196,8 +2242,9 @@
                 ResourceFilterMode.Output => matchesOutput,
                 _ => matchesName || matchesInput || matchesOutput
             };
+        }).ToList();
+    }
 
-        });
 
 
     // 1. Fonction appelée à chaque frappe pour filtrer le menu déroulant de l'autocomplétion
@@ -2211,7 +2258,9 @@
         {
             _selectedProduct = null;
             _searchQuery = string.Empty;
-            return _allProducts.OrderBy(p => p.Name);
+
+            RefreshFilteredRecipes();
+            return _allProducts;
         }
 
         var term = value.Trim();
@@ -2230,6 +2279,8 @@
         _selectedProduct = selected;
         _searchQuery = selected?.Id ?? string.Empty;
         _currentSearchText = selected?.Name ?? string.Empty;
+
+        RefreshFilteredRecipes();
 
         // mémorise le produit sélectionné
         if (selected != null)
@@ -2250,6 +2301,8 @@
 
             // 2. On applique le texte saisi comme filtre global (partiel)
             _searchQuery = _currentSearchText;
+
+            RefreshFilteredRecipes();
 
             // 3. Rafraîchit instantanément la liste des recettes filtrées
             StateHasChanged();
@@ -2291,6 +2344,8 @@
             _searchQuery = productId;
             _currentSearchText = productId;
         }
+
+        RefreshFilteredRecipes();
 
         // 3. Demande à Blazor de recalculer FilteredRecipes et de rafraîchir l'affichage
         InvokeAsync(StateHasChanged);
@@ -2526,6 +2581,9 @@
     // =========================================================================
     protected override async Task OnInitializedAsync()
     {
+        // initialise le callback stable
+        _selectTabCallback = EventCallback.Factory.Create<string>(this, SelectTab);
+
         // 1. Création immédiate du premier onglet AVANT tout 'await'
         // Garantit que ActiveTab et Diagram ne sont jamais null lors du premier rendu Blazor
         var initialTab = new FactoryTab
@@ -2533,6 +2591,7 @@
             Name = "Main",
             Diagram = CreateConfiguredDiagram()
         };
+
         Tabs.Add(initialTab);
         ActiveTab = initialTab;
         FlowEngine.RegisterTabs(Tabs);
@@ -2563,6 +2622,9 @@
                 }
 
                 Recipes = data.Recipes;
+
+                // Initialise le filtre de recettes avec toutes les recettes disponibles
+                RefreshFilteredRecipes();
             }
         }
         catch (Exception ex)
@@ -3159,6 +3221,8 @@
 
         // 2. Remonte le produit cliqué en 1ère position dans l'historique
         AddToRecentSearches(product);
+
+        RefreshFilteredRecipes();
 
         // 3. Rafraîchit l'affichage
         StateHasChanged();
