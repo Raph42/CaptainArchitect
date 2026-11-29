@@ -24,8 +24,8 @@
 
 <!-- Conteneur plein écran sombre sans marge ni débordement -->
 <!-- Conteneur principal décalé de 48px pour ne pas passer sous MudAppBar -->
-<div class="d-flex w-100 position-relative"
-     style="height: calc(100vh - 48px); margin-top: 48px; background-color: #1e1e1e; overflow: hidden;">
+<div class="d-flex w-100 h-100 position-relative"
+     background-color: #1e1e1e; overflow: hidden;">
 
     <!-- Bouton flottant pour ouvrir le tiroir si replié -->
     @if (!_drawerOpen)
@@ -1095,7 +1095,10 @@
     .factory-tabs-bar {
         background: #141418;
         border-bottom: 1px solid #333;
-        min-height: 38px;
+        /* Hauteur minimale augmentée pour laisser respirer les onglets */
+        min-height: 44px;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
         flex-shrink: 0;
         z-index: 50;
     }
@@ -1104,15 +1107,23 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 4px 10px;
+        /* Marges intérieures verticales augmentées pour éviter tout rognage du texte */
+        padding: 6px 11px;
         border-radius: 6px;
         background: #1e1e22;
         border: 1px solid #3f3f46;
         color: #a1a1aa;
-        font-size: 0.80rem;
+        font-size: 0.82rem;
+        line-height: 1.25;
         cursor: pointer;
         user-select: none;
         transition: all 0.15s ease;
+    }
+
+    /* Libellé texte de l'onglet avec hauteur de ligne explicite */
+    .tab-name {
+        line-height: 1.25;
+        display: inline-block;
     }
 
         .factory-tab-chip:hover {
@@ -1231,9 +1242,13 @@
         color: #f3f4f6;
     }
 
+    ./* Zone défilante des listes (Catalogue de recettes à gauche et Bilan à droite) */
     .recipes-list {
         overflow-y: auto;
         padding-right: 4px;
+        /* Espace supplémentaire en bas pour que la dernière carte soit entièrement visible
+           lorsque l'ascenseur est descendu au maximum */
+        padding-bottom: 32px;
     }
 
     /* Fond et bordure de la carte de recette */
@@ -1546,18 +1561,21 @@
     }
 
     /* =========================================================================
-           MENU CONTEXTUEL FAÇON WINDOWS (CLIC DROIT SUR LE DIAGRAMME)
-           ========================================================================= */
+               MENU CONTEXTUEL FAÇON WINDOWS (CLIC DROIT SUR LE DIAGRAMME)
+               ========================================================================= */
     .win-context-backdrop {
-        position: absolute;
+        /* position: fixed couvre tout l'écran et permet de fermer le menu au moindre clic extérieur */
+        position: fixed;
         inset: 0;
-        z-index: 240;
+        z-index: 1290;
         background: transparent;
     }
 
     .win-context-menu {
-        position: absolute;
-        z-index: 250;
+        /* position: fixed utilise directement les coordonnées écran (ClientX / ClientY) du curseur,
+               sans jamais être faussé par le zoom, le Pan ou l'élément enfant cliqué */
+        position: fixed;
+        z-index: 1300;
         min-width: 215px;
         padding: 4px;
         background-color: #252529;
@@ -1803,26 +1821,36 @@
     private string ContextMenuStyle =>
         FormattableString.Invariant($"left: {_contextMenuX:0.##}px; top: {_contextMenuY:0.##}px;");
 
+
     /// <summary>
-    /// Ouvre le menu contextuel façon Windows à l'emplacement du curseur sur le diagramme.
+    /// Ouvre le menu contextuel façon Windows à l'emplacement exact du curseur sur le diagramme,
+    /// que le clic droit ait lieu sur le fond vide ou sur une machine sélectionnée.
     /// </summary>
     private void OnCanvasContextMenu(MouseEventArgs e)
     {
         if (Diagram == null) return;
 
-        // Position relative au conteneur du canvas avec maintien dans les bords visibles
-        double maxWidth = (Diagram.Container?.Width ?? 1000.0) - 225.0;
-        double maxHeight = (Diagram.Container?.Height ?? 700.0) - 210.0;
+        // Calcule les limites droites et basses en coordonnées écran (ClientX / ClientY)
+        // pour éviter que le menu ne sorte de la zone visible du canvas
+        double maxClientX = Diagram.Container != null
+            ? (Diagram.Container.Left + Diagram.Container.Width - 225.0)
+            : e.ClientX;
 
-        _contextMenuX = Math.Clamp(e.OffsetX, 8.0, Math.Max(8.0, maxWidth));
-        _contextMenuY = Math.Clamp(e.OffsetY, 8.0, Math.Max(8.0, maxHeight));
+        double maxClientY = Diagram.Container != null
+            ? (Diagram.Container.Top + Diagram.Container.Height - 210.0)
+            : e.ClientY;
+
+        _contextMenuX = Math.Clamp(e.ClientX, 8.0, Math.Max(8.0, maxClientX));
+        _contextMenuY = Math.Clamp(e.ClientY, 8.0, Math.Max(8.0, maxClientY));
         _contextMenuVisible = true;
     }
+
 
     private void CloseContextMenu()
     {
         _contextMenuVisible = false;
     }
+
 
     private void OpenHelpFromContextMenu()
     {
@@ -1830,11 +1858,13 @@
         _isHelpModalOpen = true;
     }
 
+
     private void CopyFromContextMenu()
     {
         _contextMenuVisible = false;
         CopySelectionToClipboard(showNotification: true);
     }
+
 
     private void CutFromContextMenu()
     {
@@ -1842,11 +1872,13 @@
         CutSelectionToClipboard();
     }
 
+
     private async Task PasteFromContextMenu()
     {
         _contextMenuVisible = false;
         await PasteFromClipboard();
     }
+
 
     private async Task DeleteFromContextMenu()
     {
@@ -1924,25 +1956,27 @@
         FormattableString.Invariant($"left: {_quickNodeMenuX:0.##}px; top: {_quickNodeMenuY:0.##}px;");
 
     /// <summary>
-    /// Calcule la position du menu flottant dans le repère du conteneur du canvas
-    /// à partir des coordonnées écran (ClientX, ClientY) du curseur.
+    /// Calcule la position du menu flottant en coordonnées écran (ClientX, ClientY)
+    /// et mémorise le point d'insertion correspondant sur le canvas.
     /// </summary>
     private void SetQuickMenuScreenPosition(double clientX, double clientY)
     {
         if (Diagram == null) return;
 
-        // Convertit les coordonnées écran en coordonnées canvas puis en pixels locaux du conteneur
-        var canvasPt = Diagram.GetRelativeMousePoint(clientX, clientY);
-        _quickNodeDropCanvasPoint = canvasPt;
+        // Mémorise le point exact dans le repère du diagramme pour poser le Storage / Bus au bout du câble
+        _quickNodeDropCanvasPoint = Diagram.GetRelativeMousePoint(clientX, clientY);
 
-        double localX = (canvasPt.X * Diagram.Zoom) + Diagram.Pan.X;
-        double localY = (canvasPt.Y * Diagram.Zoom) + Diagram.Pan.Y;
+        // Maintient le menu rapide à l'intérieur des bords visibles du canvas (en coordonnées écran)
+        double maxClientX = Diagram.Container != null
+            ? (Diagram.Container.Left + Diagram.Container.Width - 235.0)
+            : clientX;
 
-        double maxWidth = (Diagram.Container?.Width ?? 1000.0) - 235.0;
-        double maxHeight = (Diagram.Container?.Height ?? 700.0) - 180.0;
+        double maxClientY = Diagram.Container != null
+            ? (Diagram.Container.Top + Diagram.Container.Height - 180.0)
+            : clientY;
 
-        _quickNodeMenuX = Math.Clamp(localX, 8.0, Math.Max(8.0, maxWidth));
-        _quickNodeMenuY = Math.Clamp(localY, 8.0, Math.Max(8.0, maxHeight));
+        _quickNodeMenuX = Math.Clamp(clientX, 8.0, Math.Max(8.0, maxClientX));
+        _quickNodeMenuY = Math.Clamp(clientY, 8.0, Math.Max(8.0, maxClientY));
     }
 
     /// <summary>
