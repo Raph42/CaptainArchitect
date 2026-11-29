@@ -210,6 +210,79 @@
     }
 
 
+
+    // =========================================================================
+    // OPTIMISATION PERFORMANCE : Bloque les rendus inutiles pendant le Pan/Zoom
+    // tout en détectant immédiatement le déplacement des machines ou des points.
+    // =========================================================================
+    private decimal _lastFlowRate = -1m;
+    private decimal _lastMaxFlowRate = -1m;
+    private bool _lastSelected;
+    private string? _lastColor;
+    private int _lastVerticesCount = -1;
+    private double _lastGeometryHash = double.NaN;
+
+    protected override bool ShouldRender()
+    {
+        // Utilise ResLink (casté en ResourceLinkModel) pour accéder aux propriétés personnalisées
+        if (ResLink == null) return false;
+
+        // 1. Si le lien est en cours de tirage à la souris (pas encore accroché à un port cible),
+        //    on autorise toujours le rendu pour voir le tuyau suivre le curseur en temps réel.
+        if (ResLink.Target is not SinglePortAnchor tgtAnchor)
+        {
+            _lastGeometryHash = double.NaN;
+            return true;
+        }
+
+        // 2. Calcule une signature géométrique rapide à partir des positions réelles des ports et sommets
+        //    (contrairement à PathGeneratorResult, ces positions sont déjà à jour avant ShouldRender)
+        double geomHash = 0.0;
+
+        if (ResLink.Source is SinglePortAnchor srcAnchor && srcAnchor.Port != null)
+        {
+            geomHash += srcAnchor.Port.MiddlePosition.X * 1.1 + srcAnchor.Port.MiddlePosition.Y * 1.3;
+        }
+
+        if (tgtAnchor.Port != null)
+        {
+            geomHash += tgtAnchor.Port.MiddlePosition.X * 1.7 + tgtAnchor.Port.MiddlePosition.Y * 1.9;
+        }
+
+        int currentVerticesCount = ResLink.Vertices?.Count ?? 0;
+        if (ResLink.Vertices != null)
+        {
+            for (int i = 0; i < ResLink.Vertices.Count; i++)
+            {
+                var v = ResLink.Vertices[i].Position;
+                geomHash += (v.X + v.Y) * (i + 2.3);
+            }
+        }
+
+        // 3. Redessine uniquement si une machine raccordée a bougé, ou si le débit/sélection/couleur a changé
+        if (Math.Abs(geomHash - _lastGeometryHash) > 0.001 ||
+            double.IsNaN(_lastGeometryHash) ||
+            ResLink.FlowRate != _lastFlowRate ||
+            ResLink.MaxFlowRate != _lastMaxFlowRate ||
+            ResLink.Selected != _lastSelected ||
+            ResLink.Color != _lastColor ||
+            currentVerticesCount != _lastVerticesCount)
+        {
+            _lastGeometryHash = geomHash;
+            _lastFlowRate = ResLink.FlowRate;
+            _lastMaxFlowRate = ResLink.MaxFlowRate;
+            _lastSelected = ResLink.Selected;
+            _lastColor = ResLink.Color;
+            _lastVerticesCount = currentVerticesCount;
+            return true;
+        }
+
+        // Pendant un simple déplacement de caméra (Pan) ou un Zoom, les coordonnées internes sont inchangées : on ignore
+        return false;
+    }
+
+
+
     // =========================================================================
     // 1. SÉLECTION PROPRE AU CLIC SOURIS (Sans boucle infinie)
     // =========================================================================

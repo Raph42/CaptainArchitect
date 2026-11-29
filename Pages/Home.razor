@@ -217,7 +217,7 @@
         <div class="recipes-list flex-grow-1" style="overflow-y: auto; min-height: 0;">
             @if (_cachedFilteredRecipes != null)
             {
-                <Virtualize Items="@_cachedFilteredRecipes.ToList()" Context="recipe">
+                <Virtualize Items="@_cachedFilteredRecipes" Context="recipe">
                     <MudCard Class="mb-2 recipe-card" Outlined="true">
                         <MudCardContent Class="pa-2">
 
@@ -1413,7 +1413,6 @@
     .machine-card, .storage-card, .portal-card {
         /* Isole le recalcul géométrique à la carte sans forcer le recalcul de toute la page */
         contain: layout style;
-        will-change: transform;
     }
 
         /* Supprime les calculs d'ombres lourds pendant que l'élément est en cours de déplacement/sélection */

@@ -281,6 +281,40 @@
 
     private Product? ProductEntity => ResourceService.GetProduct(Node.ProductId);
 
+
+    // =========================================================================
+    // OPTIMISATION PERFORMANCE : Bloque les rendus inutiles pendant le déplacement
+    // =========================================================================
+    private decimal _lastIn = -1m;
+    private decimal _lastOut = -1m;
+    private decimal _lastDemand = -1m;
+    private string _lastChannelName = "";
+    private bool _lastSelected;
+
+    protected override bool ShouldRender()
+    {
+        if (Node == null) return false;
+
+        if (Node.TotalInputRate != _lastIn ||
+            Node.DistributedOutputRate != _lastOut ||
+            Node.DownstreamDemandRate != _lastDemand ||
+            Node.ChannelName != _lastChannelName ||
+            Node.Selected != _lastSelected)
+        {
+            _lastIn = Node.TotalInputRate;
+            _lastOut = Node.DistributedOutputRate;
+            _lastDemand = Node.DownstreamDemandRate;
+            _lastChannelName = Node.ChannelName;
+            _lastSelected = Node.Selected;
+            return true;
+        }
+
+        return false;
+    }
+
+
+
+
     // Liste de tous les portails Export disponibles dans l'usine pour la même ressource
     private IEnumerable<(string TabId, string TabName, PortalNodeModel Portal)> AvailableExportsForProduct
     {
