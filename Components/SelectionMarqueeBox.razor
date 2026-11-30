@@ -1,0 +1,55 @@
+﻿@* =========================================================================
+   COMPOSANT AUTONOME POUR LE RECTANGLE DE SÉLECTION (SHIFT + GLISSER)
+   Isolé de Home.razor afin que le redimensionnement à 60 FPS ne déclenche
+   aucun re-rendu de la page principale ni du diagramme.
+   ========================================================================= *@
+
+@if (Visible)
+{
+    <div class="selection-marquee-box" style="@BoxStyle"></div>
+}
+
+<style>
+    /* Style local du cadre de multi-sélection (indépendant du CSS isolé de Home.razor) */
+    .selection-marquee-box {
+        position: absolute;
+        border: 1.5px dashed #38bdf8;
+        background-color: rgba(56, 189, 248, 0.16);
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+        pointer-events: none;
+        z-index: 45;
+    }
+</style>
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public double StartX { get; set; }
+    [Parameter] public double StartY { get; set; }
+    [Parameter] public double CurrentX { get; set; }
+    [Parameter] public double CurrentY { get; set; }
+
+    private string BoxStyle
+    {
+        get
+        {
+            double left = Math.Min(StartX, CurrentX);
+            double top = Math.Min(StartY, CurrentY);
+            double width = Math.Abs(CurrentX - StartX);
+            double height = Math.Abs(CurrentY - StartY);
+            return FormattableString.Invariant($"left: {left:0.##}px; top: {top:0.##}px; width: {width:0.##}px; height: {height:0.##}px;");
+        }
+    }
+
+    /// <summary>
+    /// Met à jour les coordonnées et force uniquement le rafraîchissement de ce rectangle.
+    /// </summary>
+    public void UpdateBounds(bool visible, double startX, double startY, double currentX, double currentY)
+    {
+        Visible = visible;
+        StartX = startX;
+        StartY = startY;
+        CurrentX = currentX;
+        CurrentY = currentY;
+        StateHasChanged();
+    }
+}

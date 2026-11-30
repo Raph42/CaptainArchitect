@@ -25,7 +25,7 @@
 <!-- Conteneur plein écran sombre sans marge ni débordement -->
 <!-- Conteneur principal décalé de 48px pour ne pas passer sous MudAppBar -->
 <div class="d-flex w-100 h-100 position-relative"
-     background-color: #1e1e1e; overflow: hidden;">
+     style="background-color: #1e1e1e; overflow: hidden;">
 
     <!-- Bouton flottant pour ouvrir le tiroir si replié -->
     @if (!_drawerOpen)
@@ -483,7 +483,7 @@
         <!-- 2. ZONE DU CANVAS DE L'ONGLET ACTIF -->
         <!-- OPTIMISATION : onpointermove et onpointerup ne sont branchés que pendant _isBoxSelecting (Shift + glisser)
              afin d'éviter 60 re-rendus Blazor/sec lors d'un déplacement normal sur le diagramme -->
-        <div class="flex-grow-1 w-100 position-relative"
+        <div class="flex-grow-1 w-100 position-relative @(_isBoxSelecting ? "box-selecting-active" : "")"
              style="min-height: 0; overflow: hidden;"
              @onpointerdown="OnCanvasPointerDown"
              @onpointermove="@(_isBoxSelecting ? (Action<PointerEventArgs>)OnCanvasPointerMove : null)"
@@ -495,7 +495,8 @@
             {
                 <CascadingValue Value="Diagram">
                     <CascadingValue Name="AllFactoryTabs" Value="Tabs">
-                        <CascadingValue Name="SelectTabCallback" Value="EventCallback.Factory.Create<string>(this, SelectTab)">
+                        <!-- Utilisation de la référence mise en cache _selectTabCallback -->
+                        <CascadingValue Name="SelectTabCallback" Value="_selectTabCallback">
                             <!-- @key force Blazor à remonter proprement le canvas lors d'un changement d'onglet -->
                             <DiagramCanvas @key="ActiveTab.Id" Class="diagram-container" />
                         </CascadingValue>
@@ -503,11 +504,8 @@
                 </CascadingValue>
             }
 
-            <!-- Rectangle visuel de multi-sélection (affiché pendant Shift + maintien clic gauche) -->
-            @if (_isBoxSelecting)
-            {
-                <div class="selection-marquee-box" style="@SelectionBoxStyle"></div>
-            }
+            <!-- Composant isolé du rectangle de multi-sélection (ne déclenche aucun re-rendu de Home.razor) -->
+            <SelectionMarqueeBox @ref="_marqueeBox" />
 
 
             <!-- =========================================================================
@@ -1242,7 +1240,7 @@
         color: #f3f4f6;
     }
 
-    ./* Zone défilante des listes (Catalogue de recettes à gauche et Bilan à droite) */
+    /* Zone défilante des listes (Catalogue de recettes à gauche et Bilan à droite) */
     .recipes-list {
         overflow-y: auto;
         padding-right: 4px;
@@ -1558,6 +1556,12 @@
         box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
         pointer-events: none;
         z-index: 45;
+    }
+
+    /* Désactive les événements de survol sur les machines et tuyaux pendant le tracé du cadre
+       pour éviter les calculs DOM inutiles sous le curseur */
+    .box-selecting-active .diagram-container {
+        pointer-events: none !important;
     }
 
     /* =========================================================================
@@ -3957,10 +3961,14 @@
     }
 
 
+
+
     // =========================================================================
     // MULTI-SÉLECTION AU RECTANGLE (SHIFT + MAINTIEN CLIC GAUCHE SOURIS)
     // =========================================================================
+    private SelectionMarqueeBox? _marqueeBox;
     private bool _isBoxSelecting = false;
+    private bool _boxSelectingRenderPending = false;
     private double _boxStartClientX;
     private double _boxStartClientY;
     private double _boxCurrentClientX;
@@ -3972,18 +3980,23 @@
     private double _boxCurrentRelX;
     private double _boxCurrentRelY;
 
-    private string SelectionBoxStyle
+    /// <summary>
+    /// OPTIMISATION CRITIQUE : Autorise le tout premier rendu au démarrage de la sélection
+    /// (pour brancher @onpointermove), puis bloque tout re-rendu de Home.razor pendant le glissement.
+    /// </summary>
+    protected override bool ShouldRender()
     {
-        get
+        if (_isBoxSelecting)
         {
-            double left = Math.Min(_boxStartRelX, _boxCurrentRelX);
-            double top = Math.Min(_boxStartRelY, _boxCurrentRelY);
-            double width = Math.Abs(_boxCurrentRelX - _boxStartRelX);
-            double height = Math.Abs(_boxCurrentRelY - _boxStartRelY);
-            return FormattableString.Invariant($"left: {left:0.##}px; top: {top:0.##}px; width: {width:0.##}px; height: {height:0.##}px;");
+            if (_boxSelectingRenderPending)
+            {
+                _boxSelectingRenderPending = false;
+                return true;
+            }
+            return false;
         }
+        return base.ShouldRender();
     }
-
 
     private void OnCanvasPointerDown(PointerEventArgs e)
     {
@@ -3996,10 +4009,20 @@
             Diagram.Options.AllowPanning = false;
 
             _isBoxSelecting = true;
+            _boxSelectingRenderPending = true;
             _boxStartClientX = _boxCurrentClientX = e.ClientX;
             _boxStartClientY = _boxCurrentClientY = e.ClientY;
-            _boxStartRelX = _boxCurrentRelX = e.OffsetX;
-            _boxStartRelY = _boxCurrentRelY = e.OffsetY;
+
+            // Calcule la position locale à partir des coordonnées écran et des limites du conteneur
+            // (indépendant de l'élément enfant survolé)
+            double leftOffset = Diagram.Container?.Left ?? 0.0;
+            double topOffset = Diagram.Container?.Top ?? 0.0;
+            _boxStartRelX = _boxCurrentRelX = e.ClientX - leftOffset;
+            _boxStartRelY = _boxCurrentRelY = e.ClientY - topOffset;
+
+            // Exécute le seul rendu autorisé pour brancher @onpointermove, puis affiche le cadre
+            StateHasChanged();
+            _marqueeBox?.UpdateBounds(true, _boxStartRelX, _boxStartRelY, _boxCurrentRelX, _boxCurrentRelY);
             return;
         }
 
@@ -4019,8 +4042,9 @@
                 Diagram.UnselectAll();
             }
         }
-
     }
+
+
 
 
     private void OnCanvasPointerMove(PointerEventArgs e)
@@ -4034,13 +4058,14 @@
             return;
         }
 
-        // Met à jour la taille du rectangle visuel
+        // Met à jour la taille du rectangle visuel uniquement dans le mini-composant _marqueeBox
         _boxCurrentRelX += (e.ClientX - _boxCurrentClientX);
         _boxCurrentRelY += (e.ClientY - _boxCurrentClientY);
         _boxCurrentClientX = e.ClientX;
         _boxCurrentClientY = e.ClientY;
-    }
 
+        _marqueeBox?.UpdateBounds(true, _boxStartRelX, _boxStartRelY, _boxCurrentRelX, _boxCurrentRelY);
+    }
 
     private void OnCanvasPointerUp(PointerEventArgs e)
     {
@@ -4051,8 +4076,13 @@
     private void FinishBoxSelection()
     {
         _isBoxSelecting = false;
+        _marqueeBox?.UpdateBounds(false, 0, 0, 0, 0);
 
-        if (Diagram == null) return;
+        if (Diagram == null)
+        {
+            StateHasChanged();
+            return;
+        }
 
         // Réactive immédiatement le déplacement normal du canvas
         Diagram.Options.AllowPanning = true;
@@ -4067,7 +4097,11 @@
         double maxY = Math.Max(p1.Y, p2.Y);
 
         // Ignore les micro-clics accidentels (< 5px)
-        if ((maxX - minX) < 5.0 && (maxY - minY) < 5.0) return;
+        if ((maxX - minX) < 5.0 && (maxY - minY) < 5.0)
+        {
+            StateHasChanged();
+            return;
+        }
 
         Diagram.UnselectAll();
 
@@ -4104,28 +4138,43 @@
                                     selectedNodeIds.Contains(srcNode.Id) &&
                                     selectedNodeIds.Contains(tgtNode.Id);
 
+            bool linkInside = false;
 
-            var pts = new List<Blazor.Diagrams.Core.Geometry.Point>();
+            if (!bothEndsSelected)
+            {
+                if ((link.Source as SinglePortAnchor)?.Port is PortModel sp &&
+                    sp.MiddlePosition.X >= minX && sp.MiddlePosition.X <= maxX &&
+                    sp.MiddlePosition.Y >= minY && sp.MiddlePosition.Y <= maxY)
+                {
+                    linkInside = true;
+                }
+                else if ((link.Target as SinglePortAnchor)?.Port is PortModel tp &&
+                         tp.MiddlePosition.X >= minX && tp.MiddlePosition.X <= maxX &&
+                         tp.MiddlePosition.Y >= minY && tp.MiddlePosition.Y <= maxY)
+                {
+                    linkInside = true;
+                }
+                else
+                {
+                    foreach (var v in link.Vertices)
+                    {
+                        if (v.Position.X >= minX && v.Position.X <= maxX &&
+                            v.Position.Y >= minY && v.Position.Y <= maxY)
+                        {
+                            linkInside = true;
+                            break;
+                        }
+                    }
+                }
+            }
 
-            if ((link.Source as SinglePortAnchor)?.Port is PortModel sp)
-                pts.Add(sp.MiddlePosition);
-
-            foreach (var v in link.Vertices)
-                pts.Add(v.Position);
-
-            if ((link.Target as SinglePortAnchor)?.Port is PortModel tp)
-                pts.Add(tp.MiddlePosition);
-
-            bool linkInside = pts.Any(pt => pt.X >= minX && pt.X <= maxX && pt.Y >= minY && pt.Y <= maxY);
-            
             if (bothEndsSelected || linkInside)
             {
                 Diagram.SelectModel(link, unselectOthers: false);
+                link.Refresh();
             }
 
-            // Sélectionne explicitement les points de passage (Vertices) :
-            // - Tous les points du lien si les deux extrémités sont sélectionnées (conserve la forme exacte du tuyau)
-            // - Ou chaque point individuel situé à l'intérieur du rectangle de sélection
+            // Sélectionne explicitement les points de passage (Vertices)
             foreach (var v in link.Vertices)
             {
                 bool vertexInside = v.Position.X >= minX && v.Position.X <= maxX &&
@@ -4136,11 +4185,15 @@
                     Diagram.SelectModel(v, unselectOthers: false);
                 }
             }
-
         }
 
-        Diagram.Refresh();
+        // Débranche @onpointermove et met à jour l'état du menu contextuel
+        StateHasChanged();
     }
+
+
+
+
 
 
     // =========================================================================
