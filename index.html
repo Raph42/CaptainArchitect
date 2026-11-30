@@ -8,7 +8,7 @@
     <!-- .github/workflows/deploy.yml   -->
     <!-- Pour remplacer <base href="/BlazorApp1/" /> par <base href="/BlazorApp1/" /> directement dans le dossier publié -->
     <base href="" />
-    <link href="_framework/dotnet.kfan94noel.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-cMKrXUEztLnBL7iVRwXDNr/gvZtaYZMbMdx0mt97Coc=" />
+    <link href="_framework/dotnet.wqs8yhypzu.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-eBauHj8126TAqVO8y3CkT/H0+YGgeNcc2dUIANOTR4M=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -16,20 +16,20 @@
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.w3qd1tpl0e.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.kfan94noel.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.6ilbvndvcf.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.v2rwe8u38b.js"
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.v2rwe8u38b.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.wqs8yhypzu.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
     "./_framework/blazor.webassembly.w3qd1tpl0e.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
-    "./_framework/dotnet.js": "sha256-cMKrXUEztLnBL7iVRwXDNr/gvZtaYZMbMdx0mt97Coc=",
-    "./_framework/dotnet.kfan94noel.js": "sha256-cMKrXUEztLnBL7iVRwXDNr/gvZtaYZMbMdx0mt97Coc=",
+    "./_framework/dotnet.js": "sha256-eBauHj8126TAqVO8y3CkT/H0+YGgeNcc2dUIANOTR4M=",
     "./_framework/dotnet.native.6ilbvndvcf.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.native.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.runtime.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U=",
-    "./_framework/dotnet.runtime.v2rwe8u38b.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U="
+    "./_framework/dotnet.runtime.v2rwe8u38b.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U=",
+    "./_framework/dotnet.wqs8yhypzu.js": "sha256-eBauHj8126TAqVO8y3CkT/H0+YGgeNcc2dUIANOTR4M="
   }
 }</script>
 
@@ -90,7 +90,6 @@
                 // sans passer par Blazor WebAssembly à chaque image, puis synchronise C#
                 // une seule fois à la fin du mouvement.
                 // =========================================================================
-                // =========================================================================
                 // ACCÉLÉRATION MATÉRIELLE DU PAN, DU ZOOM ET DU DÉPLACEMENT DE NŒUDS
                 // =========================================================================
                 window.diagramFastPan = {
@@ -109,17 +108,31 @@
                     _rafId: null,
                     _zoomSyncTimer: null,
 
+                    // Cache des éléments DOM actifs pour éviter querySelector à 60/120 FPS
+                    _activeContainer: null,
+                    _htmlLayer: null,
+                    _svgLayer: null,
+
                     // Bornes minimale et maximale autorisées pour le zoom (indispensables pour Math.min / Math.max)
                     MIN_ZOOM: 0.15,
-                    MAX_ZOOM: 1.8,
+                    MAX_ZOOM: 1.3,
+
+                    // Met en cache le conteneur et les deux calques (HTML + SVG)
+                    _cacheLayers: function (container) {
+                        if (!container) return false;
+                        if (this._activeContainer !== container || !this._htmlLayer || !this._svgLayer) {
+                            this._activeContainer = container;
+                            this._htmlLayer = container.querySelector('.diagram-html-layer');
+                            this._svgLayer = container.querySelector('.diagram-svg-layer');
+                        }
+                        return !!(this._htmlLayer || this._svgLayer);
+                    },
 
                     // Lit le transform CSS actuel appliqué par Blazor.Diagrams sur les calques
                     _readCurrentTransform: function (container) {
-                        const htmlLayer = container.querySelector('.diagram-html-layer');
-                        const svgLayer = container.querySelector('.diagram-svg-layer');
-                        const targetLayer = htmlLayer || svgLayer;
-                        if (!targetLayer) return false;
+                        if (!this._cacheLayers(container)) return false;
 
+                        const targetLayer = this._htmlLayer || this._svgLayer;
                         const matrix = new DOMMatrixReadOnly(window.getComputedStyle(targetLayer).transform);
                         this._zoom = matrix.a || 1;
                         this._basePanX = matrix.e || 0;
@@ -129,22 +142,18 @@
                         return true;
                     },
 
-                    // Applique la transformation matérielle sur les deux calques (HTML + SVG)
+                    // Applique la transformation matérielle sur les deux calques mis en cache
                     _scheduleRender: function () {
                         const self = this;
                         if (this._rafId) return;
 
                         this._rafId = requestAnimationFrame(function () {
                             self._rafId = null;
-                            const container = document.querySelector('.diagram-container');
-                            if (!container) return;
+                            if (!self._activeContainer) return;
 
                             const transformStr = `translate(${self._currentPanX}px, ${self._currentPanY}px) scale(${self._zoom})`;
-                            const htmlLayer = container.querySelector('.diagram-html-layer');
-                            const svgLayer = container.querySelector('.diagram-svg-layer');
-
-                            if (htmlLayer) htmlLayer.style.transform = transformStr;
-                            if (svgLayer) svgLayer.style.transform = transformStr;
+                            if (self._htmlLayer) self._htmlLayer.style.transform = transformStr;
+                            if (self._svgLayer) self._svgLayer.style.transform = transformStr;
                         });
                     },
 
@@ -154,7 +163,6 @@
                         this._initialized = true;
 
                         const self = this;
-
 
                         // -----------------------------------------------------------------
                         // 1. PAN & DÉPLACEMENT DE MACHINE : Détection au clic gauche
@@ -167,10 +175,9 @@
                             if (!container) return;
 
                             // Cas A : Clic sur une machine, un stockage ou un portail (hors boutons et ports)
-                            // -> On laisse Blazor.Diagrams déplacer la machine, mais on passe les tuyaux en optimizeSpeed
-                            //    dès que la souris bouge de plus de 3px.
                             if (e.target.closest('.machine-card, .storage-card, .portal-card')) {
                                 if (!e.target.closest('button, input, .diagram-port')) {
+                                    self._activeContainer = container;
                                     self._isDraggingNode = true;
                                     self._hasMoved = false;
                                     self._startX = e.clientX;
@@ -196,7 +203,6 @@
                             container.classList.add('gpu-panning');
                         }, true);
 
-
                         // -----------------------------------------------------------------
                         // 2. MOUVEMENT SOURIS : Pan caméra OU suivi du déplacement de machine
                         // -----------------------------------------------------------------
@@ -208,8 +214,7 @@
                                     const dy = e.clientY - self._startY;
                                     if (Math.abs(dx) >= 3 || Math.abs(dy) >= 3) {
                                         self._hasMoved = true;
-                                        const container = document.querySelector('.diagram-container');
-                                        if (container) container.classList.add('gpu-panning');
+                                        if (self._activeContainer) self._activeContainer.classList.add('gpu-panning');
                                     }
                                 }
                                 return;
@@ -232,7 +237,6 @@
                             self._scheduleRender();
                         }, true);
 
-
                         // -----------------------------------------------------------------
                         // 3. RELÂCHEMENT SOURIS : Restaure geometricPrecision immédiatement
                         // -----------------------------------------------------------------
@@ -242,9 +246,8 @@
                                 self._isDraggingNode = false;
                                 self._hasMoved = false;
 
-                                const container = document.querySelector('.diagram-container');
-                                if (container) {
-                                    container.classList.remove('gpu-panning');
+                                if (self._activeContainer) {
+                                    self._activeContainer.classList.remove('gpu-panning');
                                 }
                                 return;
                             }
@@ -255,9 +258,8 @@
                             self._isPanning = false;
                             self._hasMoved = false;
 
-                            const container = document.querySelector('.diagram-container');
-                            if (container) {
-                                container.classList.remove('gpu-panning');
+                            if (self._activeContainer) {
+                                self._activeContainer.classList.remove('gpu-panning');
                             }
 
                             if (didMove && self._dotNetRef) {
@@ -267,7 +269,6 @@
 
                         document.addEventListener('pointerup', endInteraction, true);
                         document.addEventListener('pointercancel', endInteraction, true);
-
 
                         // -----------------------------------------------------------------
                         // 4. ZOOM MOLETTE : Zoom GPU rapide, sens inversé et arrêt aux butées
@@ -289,18 +290,9 @@
                             }
 
                             const oldZoom = self._zoom;
-
-                            // Sens inversé :
-                            // - e.deltaY < 0 (molette vers le haut / avant) -> Zoom avant (grossit)
-                            // - e.deltaY > 0 (molette vers le bas / arrière) -> Dézoom (rétrécit)
                             const isZoomingIn = e.deltaY < 0;
 
-                            // Si on est déjà à la butée haute (MAX_ZOOM) et qu'on continue de zoomer avant : on ignore,
-                            // mais si on tourne la molette dans l'autre sens (isZoomingIn === false), on laisse dézoomer !
                             if (isZoomingIn && oldZoom >= self.MAX_ZOOM - 0.0001) return;
-
-                            // Si on est déjà à la butée basse (MIN_ZOOM) et qu'on continue de dézoomer : on ignore,
-                            // mais si on tourne la molette dans l'autre sens (isZoomingIn === true), on laisse zoomer !
                             if (!isZoomingIn && oldZoom <= self.MIN_ZOOM + 0.0001) return;
 
                             // Amplitude de +10% / -10% par cran de molette
@@ -329,18 +321,16 @@
                             clearTimeout(self._zoomSyncTimer);
                             self._zoomSyncTimer = setTimeout(function () {
                                 self._zoomSyncTimer = null;
-                                const c = document.querySelector('.diagram-container');
-                                if (c) c.classList.remove('gpu-panning');
+                                if (self._activeContainer) self._activeContainer.classList.remove('gpu-panning');
 
                                 if (self._dotNetRef) {
                                     self._dotNetRef.invokeMethodAsync('SyncViewFromJs', self._zoom, self._currentPanX, self._currentPanY);
                                 }
                             }, 120);
                         }, { capture: true, passive: false });
-
                     }
-
                 };
+
     </script>
 
 
