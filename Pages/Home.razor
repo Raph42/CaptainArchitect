@@ -481,7 +481,7 @@
 
 
         <!-- 2. ZONE DU CANVAS DE L'ONGLET ACTIF -->
-        <!-- OPTIMISATION : onpointermove et onpointerup ne sont branchés que pendant _isBoxSelecting (Shift + glisser)
+        <!-- OPTIMISATION : @onpointermove et @onpointerup ne sont branchés que pendant _isBoxSelecting (Shift + glisser)
              afin d'éviter 60 re-rendus Blazor/sec lors d'un déplacement normal sur le diagramme -->
         <div class="flex-grow-1 w-100 position-relative @(_isBoxSelecting ? "box-selecting-active" : "")"
              style="min-height: 0; overflow: hidden;"
@@ -1011,61 +1011,63 @@
             </MudToggleGroup>
         </div>
 
+
         <!-- 2. LISTE DÉFILANTE DES RESSOURCES -->
         <div class="recipes-list flex-grow-1" style="overflow-y: auto; min-height: 0;">
-            @{
+            @if (_summaryDrawerOpen)
+            {
                 var items = FilteredSummaryBalances.ToList();
-            }
 
-            @if (items.Count == 0)
-            {
-                <div class="pa-4 text-center" style="color: #71717a; font-size: 0.85rem;">
-                    No resources passing through the diagram.
-                </div>
-            }
-            else
-            {
-                @foreach (var item in items)
+                @if (items.Count == 0)
                 {
-                    // Détermination de la classe couleur et du texte formaté pour le bilan net
-                    string netClass = item.NetBalance > 0.01m ? "balance-surplus"
-                                    : item.NetBalance < -0.01m ? "balance-deficit"
-                                    : "balance-neutral";
+                    <div class="pa-4 text-center" style="color: #71717a; font-size: 0.85rem;">
+                        No resources passing through the diagram.
+                    </div>
+                }
+                else
+                {
+                    @foreach (var item in items)
+                    {
+                        // Détermination de la classe couleur et du texte formaté pour le bilan net
+                        string netClass = item.NetBalance > 0.01m ? "balance-surplus"
+                                        : item.NetBalance < -0.01m ? "balance-deficit"
+                                        : "balance-neutral";
 
-                    string netFormatted = item.NetBalance > 0.01m ? $"+{item.NetBalance:0.##}/m"
-                                        : item.NetBalance < -0.01m ? $"{item.NetBalance:0.##}/m"
-                                        : "0/m";
+                        string netFormatted = item.NetBalance > 0.01m ? $"+{item.NetBalance:0.##}/m"
+                                            : item.NetBalance < -0.01m ? $"{item.NetBalance:0.##}/m"
+                                            : "0/m";
 
-                    <div @key="item.ProductId" class="summary-resource-card mb-2 pa-2">
+                        <div @key="item.ProductId" class="summary-resource-card mb-2 pa-2">
 
-                        <!-- Ligne supérieure : Icône + Nom + Badge Bilan Net -->
-                        <div class="d-flex align-center justify-space-between mb-1">
-                            <div class="d-flex align-center gap-2"
-                                 style="min-width: 0;"
-                                 title="Left-click: filter recipes • Right-click: locate the producing machine">
+                            <!-- Ligne supérieure : Icône + Nom + Badge Bilan Net -->
+                            <div class="d-flex align-center justify-space-between mb-1">
+                                <div class="d-flex align-center gap-2"
+                                     style="min-width: 0;"
+                                     title="Left-click: filter recipes • Right-click: locate the producing machine">
 
-                                <ResourceBadge ProductId="@item.ProductId"
-                                               OnRightClick="@(() => NavigateToNextProducer(item.ProductId))" />
+                                    <ResourceBadge ProductId="@item.ProductId"
+                                                   OnRightClick="@(() => NavigateToNextProducer(item.ProductId))" />
 
-                                <span class="summary-prod-name" title="@item.ProductName">@item.ProductName</span>
+                                    <span class="summary-prod-name" title="@item.ProductName">@item.ProductName</span>
+                                </div>
+
+                                <!-- Bilan net avec code couleur -->
+                                <span class="balance-badge @netClass">
+                                    @netFormatted
+                                </span>
                             </div>
 
-                            <!-- Bilan net avec code couleur -->
-                            <span class="balance-badge @netClass">
-                                @netFormatted
-                            </span>
+                            <!-- Ligne inférieure : Production brute totale & Consommation totale -->
+                            <div class="d-flex align-center justify-space-between mt-1 pt-1" style="border-top: 1px solid #3f3f46; font-size: 0.74rem;">
+                                <span style="color: #a1a1aa;">
+                                    Prod: <strong style="color: #e4e4e7;">@item.TotalProduced.ToString("0.##")/m</strong>
+                                </span>
+                                <span style="color: #a1a1aa;">
+                                    Cons: <strong style="color: #e4e4e7;">@item.TotalConsumed.ToString("0.##")/m</strong>
+                                </span>
+                            </div>
                         </div>
-
-                        <!-- Ligne inférieure : Production brute totale & Consommation totale -->
-                        <div class="d-flex align-center justify-space-between mt-1 pt-1" style="border-top: 1px solid #3f3f46; font-size: 0.74rem;">
-                            <span style="color: #a1a1aa;">
-                                Prod: <strong style="color: #e4e4e7;">@item.TotalProduced.ToString("0.##")/m</strong>
-                            </span>
-                            <span style="color: #a1a1aa;">
-                                Cons: <strong style="color: #e4e4e7;">@item.TotalConsumed.ToString("0.##")/m</strong>
-                            </span>
-                        </div>
-                    </div>
+                    }
                 }
             }
         </div>
@@ -1434,9 +1436,10 @@
         }
 
     /* Fluidifie le rendu des tracés SVG des câbles */
+    /* shape-rendering: geometricPrecision; */
+    /* shape-rendering: optimizeSpeed; */
     .diagram-container svg path {
         shape-rendering: geometricPrecision;
-
     }
 
 
@@ -1447,6 +1450,29 @@
         will-change: transform;
         backface-visibility: hidden;
     }
+
+    /* OPTIMISATION PAN, ZOOM & DÉPLACEMENT DE MACHINE :
+           Pendant le mouvement géré côté JS, passe les tuyaux en optimizeSpeed
+           et allège les ombres des cartes. Au relâchement, repasse automatiquement en geometricPrecision. */
+    .diagram-container.gpu-panning {
+        cursor: grabbing !important;
+    }
+
+        .diagram-container.gpu-panning svg path {
+            shape-rendering: optimizeSpeed !important;
+        }
+
+        .diagram-container.gpu-panning .diagram-html-layer,
+        .diagram-container.gpu-panning .diagram-svg-layer {
+            pointer-events: none !important;
+        }
+
+        .diagram-container.gpu-panning .machine-card,
+        .diagram-container.gpu-panning .storage-card,
+        .diagram-container.gpu-panning .portal-card {
+            box-shadow: none !important;
+            transition: none !important;
+        }
 
 
     /* Bouton flottant en haut à droite pour ouvrir le bilan */
@@ -2426,7 +2452,10 @@
             {
                 Enabled = true,
                 // Inverse directement le sens de la molette
-                Inverse = true
+                Inverse = true,
+                // Aligné sur les butées MIN_ZOOM et MAX_ZOOM du script JavaScript diagramFastPan
+                Minimum = 0.15,
+                Maximum = 1.8
             },
 
             Links =
@@ -2722,6 +2751,45 @@
 
         // Force le re-rendu du tiroir avec les données prêtes
         StateHasChanged();
+    }
+
+
+
+    // Référence permettant au script JS diagramFastPan de synchroniser les coordonnées finales du Pan
+    private DotNetObjectReference<Home>? _dotNetRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("diagramFastPan.init", _dotNetRef);
+        }
+    }
+
+
+    /// <summary>
+    /// Appelé une seule fois à la fin du déplacement (pointerup) pour synchroniser
+    /// la position finale du Pan dans le modèle BlazorDiagram.
+    /// </summary>
+    [JSInvokable]
+    public void SyncPanFromJs(double panX, double panY)
+    {
+        if (Diagram == null) return;
+        Diagram.SetPan(panX, panY);
+    }
+
+
+    /// <summary>
+    /// Appelé une seule fois 120 ms après la fin d'un zoom à la molette côté JS
+    /// pour synchroniser le niveau de zoom et le décalage dans BlazorDiagram.
+    /// </summary>
+    [JSInvokable]
+    public void SyncViewFromJs(double zoom, double panX, double panY)
+    {
+        if (Diagram == null) return;
+        Diagram.SetZoom(zoom);
+        Diagram.SetPan(panX, panY);
     }
 
 
@@ -3309,6 +3377,7 @@
         ResourceService.OnResourceFilterRequested -= HandleResourceFilterRequested;
         ResourceService.OnHelpRequested -= HandleHelpRequested;
         ResourceService.OnResourceContextMenuRequested -= HandleResourceBadgeContextMenu;
+        _dotNetRef?.Dispose();
     }
 
 
@@ -3964,7 +4033,7 @@
 
 
     // =========================================================================
-    // MULTI-SÉLECTION AU RECTANGLE (SHIFT + MAINTIEN CLIC GAUCHE SOURIS)
+    // MULTI-SÉLECTION AU RECTANGLE (SHIFT + MAINTIEN CLIC GAUCHE SOURIS) & PAN
     // =========================================================================
     private SelectionMarqueeBox? _marqueeBox;
     private bool _isBoxSelecting = false;
@@ -3998,6 +4067,7 @@
         return base.ShouldRender();
     }
 
+
     private void OnCanvasPointerDown(PointerEventArgs e)
     {
         if (Diagram == null) return;
@@ -4027,10 +4097,12 @@
         }
 
         // Clic gauche simple (sans Shift ni Ctrl) sur le fond vide du canvas :
-        // désélectionne tous les liens (y compris ceux sélectionnés via leur pastille) et tous les nœuds.
+        // 1. Active le mode allégé pour le Panning
+        // 2. Désélectionne tous les liens et nœuds actifs
         if (e.Button == 0 && !e.ShiftKey && !e.CtrlKey)
         {
             var selectedLinks = Diagram.Links.Where(l => l.Selected).ToList();
+
             foreach (var link in selectedLinks)
             {
                 Diagram.UnselectModel(link);
@@ -4042,6 +4114,14 @@
                 Diagram.UnselectAll();
             }
         }
+    }
+
+
+
+    private void OnCanvasPointerUp(PointerEventArgs e)
+    {
+        if (!_isBoxSelecting) return;
+        FinishBoxSelection();
     }
 
 
@@ -4067,11 +4147,7 @@
         _marqueeBox?.UpdateBounds(true, _boxStartRelX, _boxStartRelY, _boxCurrentRelX, _boxCurrentRelY);
     }
 
-    private void OnCanvasPointerUp(PointerEventArgs e)
-    {
-        if (!_isBoxSelecting) return;
-        FinishBoxSelection();
-    }
+
 
     private void FinishBoxSelection()
     {
