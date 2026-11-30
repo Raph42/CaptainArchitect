@@ -13,15 +13,20 @@
 @inherits LinkWidget
 
 
+
 <!--
     Conteneur global SVG du lien.
-    - @onpointerdown : sélectionne uniquement CETTE courbe dès qu'on clique dessus, sur sa pastille ou sur un point.
-    - @ondblclick : ajoute un point de passage.
-    - @oncontextmenu : supprime un point ou le tuyau complet.
+    - onpointerdown : sélectionne uniquement CETTE courbe dès qu'on clique dessus, sur sa pastille ou sur un point.
+    - ondblclick : ajoute un point de passage.
+    - oncontextmenu : supprime un point ou le tuyau complet.
+    onpointerdown:stopPropagation="true" empêche le clic sur le tuyau de remonter
+    jusqu'au canvas parent (qui le traiterait comme un clic dans le vide).
+-->
 -->
 <g class="resource-link @(Link.Selected ? "selected" : "")"
    style="@StyleString"
    @onpointerdown="OnLinkPointerDown"
+   @onpointerdown:stopPropagation="true"
    @ondblclick="OnDoubleClick"
    @oncontextmenu="OnRightClick"
    @oncontextmenu:preventDefault="true"
@@ -38,15 +43,20 @@
          ========================================================================= -->
     @if (BadgePosition != null && ResLink != null && (ResLink.FlowRate > 0 || ResLink.MaxFlowRate > 0))
     {
-        <!-- 
+        <!--
             - pointer-events="all" : capture le clic gauche et le glisser-déposer sur la pastille.
-            - @oncontextmenu : clic droit sur la pastille appelle OnBadgeRightClick (qui ne supprime que ce point).
+            - onpointerup / onpointercancel : garantit l'arrêt de _isDraggingBadge même lors d'un clic simple sans déplacement,
+              afin de retirer immédiatement le calque transparent drag-capture-overlay.
+            - oncontextmenu : clic droit sur la pastille appelle OnBadgeRightClick (qui ne supprime que ce point).
         -->
         <g class="flow-badge-group @(_isDraggingBadge ? "dragging" : "")"
            transform="translate(@BadgePosition.X.ToString(System.Globalization.CultureInfo.InvariantCulture), @BadgePosition.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))"
            pointer-events="all"
            @onpointerdown="OnBadgePointerDown"
            @onpointerdown:stopPropagation="true"
+           @onpointerup="OnDragUp"
+           @onpointerup:stopPropagation="true"
+           @onpointercancel="OnDragUp"
            @oncontextmenu="OnBadgeRightClick"
            @oncontextmenu:stopPropagation="true"
            @oncontextmenu:preventDefault="true">
@@ -221,6 +231,7 @@
     private string? _lastColor;
     private int _lastVerticesCount = -1;
     private double _lastGeometryHash = double.NaN;
+    private bool _lastIsDraggingBadge = false;
 
     protected override bool ShouldRender()
     {
@@ -250,6 +261,7 @@
         }
 
         int currentVerticesCount = ResLink.Vertices?.Count ?? 0;
+
         if (ResLink.Vertices != null)
         {
             for (int i = 0; i < ResLink.Vertices.Count; i++)
@@ -259,8 +271,10 @@
             }
         }
 
-        // 3. Redessine uniquement si une machine raccordée a bougé, ou si le débit/sélection/couleur a changé
-        if (Math.Abs(geomHash - _lastGeometryHash) > 0.001 ||
+        // 3. Redessine uniquement si l'état de déplacement de la bulle (_isDraggingBadge),
+        //    la position d'une machine/sommet, le débit, la sélection ou la couleur a changé
+        if (_isDraggingBadge != _lastIsDraggingBadge ||
+            Math.Abs(geomHash - _lastGeometryHash) > 0.001 ||
             double.IsNaN(_lastGeometryHash) ||
             ResLink.FlowRate != _lastFlowRate ||
             ResLink.MaxFlowRate != _lastMaxFlowRate ||
@@ -268,6 +282,7 @@
             ResLink.Color != _lastColor ||
             currentVerticesCount != _lastVerticesCount)
         {
+            _lastIsDraggingBadge = _isDraggingBadge;
             _lastGeometryHash = geomHash;
             _lastFlowRate = ResLink.FlowRate;
             _lastMaxFlowRate = ResLink.MaxFlowRate;
@@ -353,7 +368,10 @@
         {
             _isDraggingBadge = false;
             _dragVertex = null;
-            Link.Refresh();
+            
+            // Conserve la courbure finale et force le retrait immédiat du calque drag-capture-overlay
+            Link?.Refresh();
+            StateHasChanged();
         }
     }
 

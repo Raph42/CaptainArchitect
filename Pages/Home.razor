@@ -2552,6 +2552,41 @@
         };
 
 
+
+        // =========================================================================
+        // DÉSÉLECTION AU CLIC GAUCHE SUR UNE ZONE VIDE DU DIAGRAMME
+        // Désélectionne explicitement chaque tuyau (et ses points de passage)
+        // puis force son rafraîchissement visuel pour retirer la surbrillance dorée.
+        // =========================================================================
+        diag.PointerDown += (model, e) =>
+        {
+            // Uniquement clic gauche (Button == 0) sur le fond vide (model == null),
+            // sans touche Shift (multi-sélection au cadre) ni Ctrl
+            if (model == null && e.Button == 0 && !e.ShiftKey && !e.CtrlKey)
+            {
+                // 1. Désélectionne explicitement chaque lien sélectionné via l'API Blazor.Diagrams
+                var selectedLinks = diag.Links.Where(l => l.Selected).ToList();
+                foreach (var link in selectedLinks)
+                {
+                    diag.UnselectModel(link);
+                }
+
+                // 2. Désélectionne également tous les nœuds et points de passage éventuels
+                diag.UnselectAll();
+
+                // 3. Rafraîchit les liens pour retirer immédiatement la classe CSS .selected
+                foreach (var link in diag.Links)
+                {
+                    link.Refresh();
+                }
+
+                // 4. Met à jour l'état de l'interface (notamment le menu contextuel Delete)
+                InvokeAsync(StateHasChanged);
+            }
+        };
+
+
+
         // Événement natif de Blazor.Diagrams déclenché à chaque relâchement de bouton souris sur le canvas
         diag.PointerUp += (model, e) =>
         {
@@ -3949,6 +3984,7 @@
         }
     }
 
+
     private void OnCanvasPointerDown(PointerEventArgs e)
     {
         if (Diagram == null) return;
@@ -3964,8 +4000,28 @@
             _boxStartClientY = _boxCurrentClientY = e.ClientY;
             _boxStartRelX = _boxCurrentRelX = e.OffsetX;
             _boxStartRelY = _boxCurrentRelY = e.OffsetY;
+            return;
         }
+
+        // Clic gauche simple (sans Shift ni Ctrl) sur le fond vide du canvas :
+        // désélectionne tous les liens (y compris ceux sélectionnés via leur pastille) et tous les nœuds.
+        if (e.Button == 0 && !e.ShiftKey && !e.CtrlKey)
+        {
+            var selectedLinks = Diagram.Links.Where(l => l.Selected).ToList();
+            foreach (var link in selectedLinks)
+            {
+                Diagram.UnselectModel(link);
+                link.Refresh();
+            }
+
+            if (Diagram.Nodes.Any(n => n.Selected))
+            {
+                Diagram.UnselectAll();
+            }
+        }
+
     }
+
 
     private void OnCanvasPointerMove(PointerEventArgs e)
     {
@@ -4015,6 +4071,9 @@
 
         Diagram.UnselectAll();
 
+        // Mémorise les identifiants des nœuds sélectionnés pour détecter les liaisons internes au groupe
+        var selectedNodeIds = new HashSet<string>();
+
         // 1. Sélectionne tous les nœuds (Machines, Stockages, Portails) qui chevauchent le rectangle
         foreach (var node in Diagram.Nodes)
         {
@@ -4029,12 +4088,23 @@
             if (overlaps)
             {
                 Diagram.SelectModel(node, unselectOthers: false);
+                selectedNodeIds.Add(node.Id);
             }
         }
 
-        // 2. Sélectionne tous les liens dont une extrémité ou un sommet est à l'intérieur du rectangle
+        // 2. Sélectionne les liens ainsi que leurs points de passage (LinkVertexModel)
+        //    pour qu'ils se déplacent en même temps que le groupe de machines
         foreach (var link in Diagram.Links)
         {
+            var srcNode = (link.Source as SinglePortAnchor)?.Port?.Parent as NodeModel;
+            var tgtNode = (link.Target as SinglePortAnchor)?.Port?.Parent as NodeModel;
+
+            // Vrai si les deux machines reliées par ce tuyau sont sélectionnées dans le cadre
+            bool bothEndsSelected = srcNode != null && tgtNode != null &&
+                                    selectedNodeIds.Contains(srcNode.Id) &&
+                                    selectedNodeIds.Contains(tgtNode.Id);
+
+
             var pts = new List<Blazor.Diagrams.Core.Geometry.Point>();
 
             if ((link.Source as SinglePortAnchor)?.Port is PortModel sp)
@@ -4047,10 +4117,26 @@
                 pts.Add(tp.MiddlePosition);
 
             bool linkInside = pts.Any(pt => pt.X >= minX && pt.X <= maxX && pt.Y >= minY && pt.Y <= maxY);
-            if (linkInside)
+            
+            if (bothEndsSelected || linkInside)
             {
                 Diagram.SelectModel(link, unselectOthers: false);
             }
+
+            // Sélectionne explicitement les points de passage (Vertices) :
+            // - Tous les points du lien si les deux extrémités sont sélectionnées (conserve la forme exacte du tuyau)
+            // - Ou chaque point individuel situé à l'intérieur du rectangle de sélection
+            foreach (var v in link.Vertices)
+            {
+                bool vertexInside = v.Position.X >= minX && v.Position.X <= maxX &&
+                                    v.Position.Y >= minY && v.Position.Y <= maxY;
+
+                if (bothEndsSelected || vertexInside)
+                {
+                    Diagram.SelectModel(v, unselectOthers: false);
+                }
+            }
+
         }
 
         Diagram.Refresh();
