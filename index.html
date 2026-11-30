@@ -8,7 +8,7 @@
     <!-- .github/workflows/deploy.yml   -->
     <!-- Pour remplacer <base href="/BlazorApp1/" /> par <base href="/BlazorApp1/" /> directement dans le dossier publié -->
     <base href="" />
-    <link href="_framework/dotnet.0i18qvtlux.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-aAA0O526SQPnNBFkmBT/zr5f6KBfqdea1KVkD1LbR5g=" />
+    <link href="_framework/dotnet.kfan94noel.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-cMKrXUEztLnBL7iVRwXDNr/gvZtaYZMbMdx0mt97Coc=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -16,7 +16,7 @@
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.w3qd1tpl0e.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.0i18qvtlux.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.kfan94noel.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.6ilbvndvcf.js",
     "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.v2rwe8u38b.js"
   },
@@ -24,8 +24,8 @@
   "integrity": {
     "./_framework/blazor.webassembly.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
     "./_framework/blazor.webassembly.w3qd1tpl0e.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
-    "./_framework/dotnet.0i18qvtlux.js": "sha256-aAA0O526SQPnNBFkmBT/zr5f6KBfqdea1KVkD1LbR5g=",
-    "./_framework/dotnet.js": "sha256-aAA0O526SQPnNBFkmBT/zr5f6KBfqdea1KVkD1LbR5g=",
+    "./_framework/dotnet.js": "sha256-cMKrXUEztLnBL7iVRwXDNr/gvZtaYZMbMdx0mt97Coc=",
+    "./_framework/dotnet.kfan94noel.js": "sha256-cMKrXUEztLnBL7iVRwXDNr/gvZtaYZMbMdx0mt97Coc=",
     "./_framework/dotnet.native.6ilbvndvcf.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.native.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.runtime.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U=",
@@ -42,15 +42,6 @@
     <link href="_content/Z.Blazor.Diagrams/default.styles.min.css" rel="stylesheet" />
 
 </head>
-
-
-<script>
-        // Bloque l'affichage du menu contextuel du navigateur lors d'un clic droit
-        document.addEventListener('contextmenu', function (e) {
-            e.preventDefault();
-        });
-</script>
-
 
 <body>
     <div id="app">
@@ -72,17 +63,286 @@
     <script src="_content/Z.Blazor.Diagrams/script.min.js"></script>
 
     <script>
-            // Déclenche le téléchargement d'un fichier texte / JSON dans le navigateur
-            window.downloadFileFromText = function (fileName, textContent) {
-                const blob = new Blob([textContent], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const anchor = document.createElement('a');
-                anchor.href = url;
-                anchor.download = fileName;
-                anchor.click();
-                URL.revokeObjectURL(url);
-            };
+                        // Bloque l'affichage du menu contextuel du navigateur lors d'un clic droit
+                        document.addEventListener('contextmenu', function (e) {
+                            e.preventDefault();
+                        });
     </script>
+
+    <script>
+                        // Déclenche le téléchargement d'un fichier texte / JSON dans le navigateur
+                        window.downloadFileFromText = function (fileName, textContent) {
+                            const blob = new Blob([textContent], { type: 'application/json' });
+                            const url = URL.createObjectURL(blob);
+                            const anchor = document.createElement('a');
+                            anchor.href = url;
+                            anchor.download = fileName;
+                            anchor.click();
+                            URL.revokeObjectURL(url);
+                        };
+    </script>
+
+
+    <script>
+                // =========================================================================
+                // ACCÉLÉRATION MATÉRIELLE DU PAN ET DU ZOOM (60/120 FPS SANS LAG BLAZOR)
+                // Déplace et zoome directement les calques HTML et SVG côté navigateur
+                // sans passer par Blazor WebAssembly à chaque image, puis synchronise C#
+                // une seule fois à la fin du mouvement.
+                // =========================================================================
+                // =========================================================================
+                // ACCÉLÉRATION MATÉRIELLE DU PAN, DU ZOOM ET DU DÉPLACEMENT DE NŒUDS
+                // =========================================================================
+                window.diagramFastPan = {
+                    _initialized: false,
+                    _dotNetRef: null,
+                    _isPanning: false,
+                    _isDraggingNode: false,
+                    _hasMoved: false,
+                    _startX: 0,
+                    _startY: 0,
+                    _basePanX: 0,
+                    _basePanY: 0,
+                    _currentPanX: 0,
+                    _currentPanY: 0,
+                    _zoom: 1,
+                    _rafId: null,
+                    _zoomSyncTimer: null,
+
+                    // Bornes minimale et maximale autorisées pour le zoom (indispensables pour Math.min / Math.max)
+                    MIN_ZOOM: 0.15,
+                    MAX_ZOOM: 1.8,
+
+                    // Lit le transform CSS actuel appliqué par Blazor.Diagrams sur les calques
+                    _readCurrentTransform: function (container) {
+                        const htmlLayer = container.querySelector('.diagram-html-layer');
+                        const svgLayer = container.querySelector('.diagram-svg-layer');
+                        const targetLayer = htmlLayer || svgLayer;
+                        if (!targetLayer) return false;
+
+                        const matrix = new DOMMatrixReadOnly(window.getComputedStyle(targetLayer).transform);
+                        this._zoom = matrix.a || 1;
+                        this._basePanX = matrix.e || 0;
+                        this._basePanY = matrix.f || 0;
+                        this._currentPanX = this._basePanX;
+                        this._currentPanY = this._basePanY;
+                        return true;
+                    },
+
+                    // Applique la transformation matérielle sur les deux calques (HTML + SVG)
+                    _scheduleRender: function () {
+                        const self = this;
+                        if (this._rafId) return;
+
+                        this._rafId = requestAnimationFrame(function () {
+                            self._rafId = null;
+                            const container = document.querySelector('.diagram-container');
+                            if (!container) return;
+
+                            const transformStr = `translate(${self._currentPanX}px, ${self._currentPanY}px) scale(${self._zoom})`;
+                            const htmlLayer = container.querySelector('.diagram-html-layer');
+                            const svgLayer = container.querySelector('.diagram-svg-layer');
+
+                            if (htmlLayer) htmlLayer.style.transform = transformStr;
+                            if (svgLayer) svgLayer.style.transform = transformStr;
+                        });
+                    },
+
+                    init: function (dotNetHelper) {
+                        this._dotNetRef = dotNetHelper;
+                        if (this._initialized) return;
+                        this._initialized = true;
+
+                        const self = this;
+
+
+                        // -----------------------------------------------------------------
+                        // 1. PAN & DÉPLACEMENT DE MACHINE : Détection au clic gauche
+                        // -----------------------------------------------------------------
+                        document.addEventListener('pointerdown', function (e) {
+                            // Uniquement clic gauche (button === 0) sans Shift ni Ctrl
+                            if (e.button !== 0 || e.shiftKey || e.ctrlKey) return;
+
+                            const container = e.target.closest('.diagram-container');
+                            if (!container) return;
+
+                            // Cas A : Clic sur une machine, un stockage ou un portail (hors boutons et ports)
+                            // -> On laisse Blazor.Diagrams déplacer la machine, mais on passe les tuyaux en optimizeSpeed
+                            //    dès que la souris bouge de plus de 3px.
+                            if (e.target.closest('.machine-card, .storage-card, .portal-card')) {
+                                if (!e.target.closest('button, input, .diagram-port')) {
+                                    self._isDraggingNode = true;
+                                    self._hasMoved = false;
+                                    self._startX = e.clientX;
+                                    self._startY = e.clientY;
+                                }
+                                return;
+                            }
+
+                            // Ignore si le clic a lieu sur un port, un tuyau, sa pastille ou un sommet
+                            if (e.target.closest('.diagram-port, .resource-link, .flow-badge-group, .diagram-vertex')) {
+                                return;
+                            }
+
+                            // Cas B : Clic sur le fond vide -> Déplacement caméra (Pan)
+                            if (!self._readCurrentTransform(container)) return;
+
+                            self._startX = e.clientX;
+                            self._startY = e.clientY;
+                            self._isPanning = true;
+                            self._hasMoved = false;
+
+                            // Active immédiatement l'allègement graphique (optimizeSpeed) sans re-rendre Blazor
+                            container.classList.add('gpu-panning');
+                        }, true);
+
+
+                        // -----------------------------------------------------------------
+                        // 2. MOUVEMENT SOURIS : Pan caméra OU suivi du déplacement de machine
+                        // -----------------------------------------------------------------
+                        document.addEventListener('pointermove', function (e) {
+                            // Cas A : Déplacement d'une machine en cours -> active optimizeSpeed sans bloquer Blazor.Diagrams
+                            if (self._isDraggingNode) {
+                                if (!self._hasMoved) {
+                                    const dx = e.clientX - self._startX;
+                                    const dy = e.clientY - self._startY;
+                                    if (Math.abs(dx) >= 3 || Math.abs(dy) >= 3) {
+                                        self._hasMoved = true;
+                                        const container = document.querySelector('.diagram-container');
+                                        if (container) container.classList.add('gpu-panning');
+                                    }
+                                }
+                                return;
+                            }
+
+                            // Cas B : Déplacement caméra (Pan)
+                            if (!self._isPanning) return;
+
+                            const dx = e.clientX - self._startX;
+                            const dy = e.clientY - self._startY;
+
+                            if (!self._hasMoved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+                            self._hasMoved = true;
+
+                            // Empêche Blazor.Diagrams de traiter le pointermove en C# pendant le glissement caméra
+                            e.stopImmediatePropagation();
+
+                            self._currentPanX = self._basePanX + dx;
+                            self._currentPanY = self._basePanY + dy;
+                            self._scheduleRender();
+                        }, true);
+
+
+                        // -----------------------------------------------------------------
+                        // 3. RELÂCHEMENT SOURIS : Restaure geometricPrecision immédiatement
+                        // -----------------------------------------------------------------
+                        const endInteraction = function () {
+                            // Fin du déplacement d'une machine -> retire .gpu-panning (retour à geometricPrecision)
+                            if (self._isDraggingNode) {
+                                self._isDraggingNode = false;
+                                self._hasMoved = false;
+
+                                const container = document.querySelector('.diagram-container');
+                                if (container) {
+                                    container.classList.remove('gpu-panning');
+                                }
+                                return;
+                            }
+
+                            // Fin du Pan caméra -> retire .gpu-panning et synchronise C# une seule fois
+                            if (!self._isPanning) return;
+                            const didMove = self._hasMoved;
+                            self._isPanning = false;
+                            self._hasMoved = false;
+
+                            const container = document.querySelector('.diagram-container');
+                            if (container) {
+                                container.classList.remove('gpu-panning');
+                            }
+
+                            if (didMove && self._dotNetRef) {
+                                self._dotNetRef.invokeMethodAsync('SyncPanFromJs', self._currentPanX, self._currentPanY);
+                            }
+                        };
+
+                        document.addEventListener('pointerup', endInteraction, true);
+                        document.addEventListener('pointercancel', endInteraction, true);
+
+
+                        // -----------------------------------------------------------------
+                        // 4. ZOOM MOLETTE : Zoom GPU rapide, sens inversé et arrêt aux butées
+                        // -----------------------------------------------------------------
+                        document.addEventListener('wheel', function (e) {
+                            const container = e.target.closest('.diagram-container');
+                            if (!container) return;
+
+                            // Bloque toujours le défilement/zoom du navigateur et empêche C# de re-rendre à la molette
+                            e.preventDefault();
+                            e.stopImmediatePropagation();
+
+                            // Ignore les événements sans mouvement vertical (ex: molette horizontale)
+                            if (e.deltaY === 0) return;
+
+                            // Lit la position et le zoom actuels si aucun zoom n'est déjà en cours
+                            if (!self._zoomSyncTimer) {
+                                if (!self._readCurrentTransform(container)) return;
+                            }
+
+                            const oldZoom = self._zoom;
+
+                            // Sens inversé :
+                            // - e.deltaY < 0 (molette vers le haut / avant) -> Zoom avant (grossit)
+                            // - e.deltaY > 0 (molette vers le bas / arrière) -> Dézoom (rétrécit)
+                            const isZoomingIn = e.deltaY < 0;
+
+                            // Si on est déjà à la butée haute (MAX_ZOOM) et qu'on continue de zoomer avant : on ignore,
+                            // mais si on tourne la molette dans l'autre sens (isZoomingIn === false), on laisse dézoomer !
+                            if (isZoomingIn && oldZoom >= self.MAX_ZOOM - 0.0001) return;
+
+                            // Si on est déjà à la butée basse (MIN_ZOOM) et qu'on continue de dézoomer : on ignore,
+                            // mais si on tourne la molette dans l'autre sens (isZoomingIn === true), on laisse zoomer !
+                            if (!isZoomingIn && oldZoom <= self.MIN_ZOOM + 0.0001) return;
+
+                            // Amplitude de +10% / -10% par cran de molette
+                            const scaleFactor = 1.10;
+                            const factor = isZoomingIn ? scaleFactor : (1 / scaleFactor);
+                            const newZoom = Math.min(self.MAX_ZOOM, Math.max(self.MIN_ZOOM, oldZoom * factor));
+
+                            if (Math.abs(newZoom - oldZoom) < 0.0001) return;
+
+                            // Active l'allègement graphique sur les calques enfants pendant le zoom
+                            container.classList.add('gpu-panning');
+
+                            // Position du curseur relative au conteneur du diagramme
+                            const rect = container.getBoundingClientRect();
+                            const mouseX = e.clientX - rect.left;
+                            const mouseY = e.clientY - rect.top;
+
+                            // Conserve le point du diagramme sous le curseur immobile pendant le zoom
+                            self._currentPanX = mouseX - (mouseX - self._currentPanX) * (newZoom / oldZoom);
+                            self._currentPanY = mouseY - (mouseY - self._currentPanY) * (newZoom / oldZoom);
+                            self._zoom = newZoom;
+
+                            self._scheduleRender();
+
+                            // Synchronise C# une seule fois 120 ms après le dernier cran de molette
+                            clearTimeout(self._zoomSyncTimer);
+                            self._zoomSyncTimer = setTimeout(function () {
+                                self._zoomSyncTimer = null;
+                                const c = document.querySelector('.diagram-container');
+                                if (c) c.classList.remove('gpu-panning');
+
+                                if (self._dotNetRef) {
+                                    self._dotNetRef.invokeMethodAsync('SyncViewFromJs', self._zoom, self._currentPanX, self._currentPanY);
+                                }
+                            }, 120);
+                        }, { capture: true, passive: false });
+
+                    }
+
+                };
+    </script>
+
 
 </body>
 
