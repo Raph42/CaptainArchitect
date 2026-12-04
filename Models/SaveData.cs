@@ -88,6 +88,8 @@ public class SavedNodeData
     // Nombre de machines / multiplicateur
     public decimal Multiplier { get; set; } = 1.0m;
 
+    public int? Level { get; set; }
+
     // Coordonnées sur le canvas
     public double X { get; set; }
     public double Y { get; set; }

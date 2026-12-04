@@ -1,5 +1,5 @@
 {
-  "_generator": "CoiDataExtractor v1.1.4",
+  "_generator": "CoiDataExtractor v1.1.6",
   "_repository": "https://github.com/Raph42/CoiDataExtractor",
   "_license": "MIT License (https://opensource.org/licenses/MIT)",
   "_notice": "Generated automatically from Captain of Industry game files.",
@@ -3188,6 +3188,80 @@
       "IconOrPrefab": "Assets/Base/Machines/Electronics/MicrochipMachineT1.prefab",
       "Image": "/images/buildings/MicrochipMachine.png",
       "NextTierId": "MicrochipMachineT2"
+    },
+    {
+      "Id": "NuclearReactor",
+      "Name": "Nuclear reactor",
+      "Description": "Thermal reactor that maintains nuclear chain reaction from enriched uranium rods. The reaction releases a large amount of energy utilized for steam generation. This plant can be set up to effectively provide up to 90 MW of electricity when running on full power. Beware that spent fuel is radioactive and can harm the population if not stored in a specialized facility.",
+      "ElectricityConsumptionKW": 0,
+      "Workers": 80,
+      "Maintenance": [
+        {
+          "Quantity": 60,
+          "ProductId": "MaintenanceT2"
+        }
+      ],
+      "ConstructionCost": [
+        {
+          "Quantity": 400,
+          "ProductId": "ConstructionParts4"
+        }
+      ],
+      "IconOrPrefab": "Assets/Base/Buildings/NuclearReactors/NuclearReactorT1.prefab",
+      "Image": "/images/buildings/NuclearReactor.png",
+      "NextTierId": "NuclearReactorT2"
+    },
+    {
+      "Id": "NuclearReactorT2",
+      "Name": "Nuclear reactor II",
+      "Description": "Advanced thermal reactor that provides increased throughput. This reactor is also able to utilize MOX fuel. It can also regulate its power level automatically (if computing is provided). This plant can be set up to effectively provide up to 120 MW of electricity when running on full power.",
+      "ElectricityConsumptionKW": 0,
+      "Workers": 110,
+      "Maintenance": [
+        {
+          "Quantity": 90,
+          "ProductId": "MaintenanceT2"
+        }
+      ],
+      "ConstructionCost": [
+        {
+          "Quantity": 700,
+          "ProductId": "ConstructionParts4"
+        }
+      ],
+      "IconOrPrefab": "Assets/Base/Buildings/NuclearReactors/NuclearReactorT2.prefab",
+      "Image": "/images/buildings/NuclearReactorT2.png",
+      "NextTierId": "FastBreederReactor"
+    },
+    {
+      "Id": "FastBreederReactor",
+      "Name": "Fast breeder reactor",
+      "Description": "Fast breeder reactor is a nuclear reactor in which the fission chain reaction is sustained by fast neutrons. This process needs highly enriched fuel and produces large amounts of heat. The core containing enriched fuel is surrounded by a blanket of fissionable material which is bombarded by the fast neutrons and transformed into fissile fuel. It runs under higher operating temperatures to produce super pressurized steam (800 °C). This plant can be set up to effectively provide up to 240 MW of electricity when running on full power.",
+      "ElectricityConsumptionKW": 0,
+      "Workers": 200,
+      "Maintenance": [
+        {
+          "Quantity": 60,
+          "ProductId": "MaintenanceT3"
+        }
+      ],
+      "ConstructionCost": [
+        {
+          "Quantity": 1500,
+          "ProductId": "ConstructionParts4"
+        },
+        {
+          "Quantity": 200,
+          "ProductId": "Electronics3"
+        },
+        {
+          "Quantity": 200,
+          "ProductId": "TitaniumAlloy"
+        }
+      ],
+      "IconOrPrefab": "Assets/Base/Buildings/NuclearReactors/FastReactor.prefab",
+      "Image": "/images/buildings/FastBreederReactor.png",
+      "NextTierId": null
     },
     {
       "Id": "NuclearFuelReprocessingPlant",
@@ -8510,1627 +8584,1355 @@
       ]
     },
     {
-      "RecipeId": "DataCenter_RackComputation_01",
+      "RecipeId": "DataCenter_RackComputation",
+      "MaxLevel": 48,
       "Inputs": [
         {
-          "Quantity": 0.5,
+          "Quantity": 0,
           "ProductId": "ChilledWater"
         },
         {
-          "Quantity": 85,
+          "Quantity": 0,
           "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 4.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 4,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 0.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_02",
-      "Inputs": [
-        {
-          "Quantity": 1,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 170,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 5.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 8,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 1,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_03",
-      "Inputs": [
-        {
-          "Quantity": 1.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 255,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 6.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 12,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 1.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_04",
-      "Inputs": [
-        {
-          "Quantity": 2,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 340,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 7.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 16,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 2,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_05",
-      "Inputs": [
-        {
-          "Quantity": 2.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 425,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 20,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 2.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_06",
-      "Inputs": [
-        {
-          "Quantity": 3,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 510,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 8.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 24,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 3,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_07",
-      "Inputs": [
-        {
-          "Quantity": 3.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 595,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 9.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 28,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 3.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_08",
-      "Inputs": [
-        {
-          "Quantity": 4,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 680,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 10.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 32,
-          "ProductId": "Computing"
         },
         {
           "Quantity": 4,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_09",
-      "Inputs": [
-        {
-          "Quantity": 4.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 765,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 11.2,
           "ProductId": "MaintenanceT3"
         }
       ],
       "Outputs": [
         {
-          "Quantity": 36,
+          "Quantity": 0,
           "ProductId": "Computing"
         },
         {
-          "Quantity": 4.5,
+          "Quantity": 0,
           "ProductId": "Water"
         }
       ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_10",
-      "Inputs": [
-        {
-          "Quantity": 5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 850,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 12,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 40,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_11",
-      "Inputs": [
-        {
-          "Quantity": 5.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 935,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 12.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 44,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 5.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_12",
-      "Inputs": [
-        {
-          "Quantity": 6,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1020,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 13.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 48,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 6,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_13",
-      "Inputs": [
-        {
-          "Quantity": 6.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1105,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 14.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 52,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 6.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_14",
-      "Inputs": [
-        {
-          "Quantity": 7,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1190,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 15.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 56,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 7,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_15",
-      "Inputs": [
-        {
-          "Quantity": 7.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1275,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 16,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 60,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 7.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_16",
-      "Inputs": [
-        {
-          "Quantity": 8,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1360,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 16.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 64,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 8,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_17",
-      "Inputs": [
-        {
-          "Quantity": 8.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1445,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 17.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 68,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 8.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_18",
-      "Inputs": [
-        {
-          "Quantity": 9,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1530,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 18.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 72,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 9,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_19",
-      "Inputs": [
-        {
-          "Quantity": 9.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1615,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 19.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 76,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 9.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_20",
-      "Inputs": [
-        {
-          "Quantity": 10,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1700,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 20,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 80,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 10,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_21",
-      "Inputs": [
-        {
-          "Quantity": 10.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1785,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 20.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 84,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 10.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_22",
-      "Inputs": [
-        {
-          "Quantity": 11,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1870,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 21.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 88,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 11,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_23",
-      "Inputs": [
-        {
-          "Quantity": 11.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 1955,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 22.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 92,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 11.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_24",
-      "Inputs": [
-        {
-          "Quantity": 12,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2040,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 23.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 96,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 12,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_25",
-      "Inputs": [
-        {
-          "Quantity": 12.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2125,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 24,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 100,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 12.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_26",
-      "Inputs": [
-        {
-          "Quantity": 13,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2210,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 24.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 104,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 13,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_27",
-      "Inputs": [
-        {
-          "Quantity": 13.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2295,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 25.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 108,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 13.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_28",
-      "Inputs": [
-        {
-          "Quantity": 14,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2380,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 26.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 112,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 14,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_29",
-      "Inputs": [
-        {
-          "Quantity": 14.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2465,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 27.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 116,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 14.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_30",
-      "Inputs": [
-        {
-          "Quantity": 15,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2550,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 28,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 120,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 15,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_31",
-      "Inputs": [
-        {
-          "Quantity": 15.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2635,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 28.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 124,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 15.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_32",
-      "Inputs": [
-        {
-          "Quantity": 16,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2720,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 29.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 128,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 16,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_33",
-      "Inputs": [
-        {
-          "Quantity": 16.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2805,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 30.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 132,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 16.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_34",
-      "Inputs": [
-        {
-          "Quantity": 17,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2890,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 31.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 136,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 17,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_35",
-      "Inputs": [
-        {
-          "Quantity": 17.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 2975,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 32,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 140,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 17.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_36",
-      "Inputs": [
-        {
-          "Quantity": 18,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3060,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 32.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 144,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 18,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_37",
-      "Inputs": [
-        {
-          "Quantity": 18.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3145,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 33.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 148,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 18.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_38",
-      "Inputs": [
-        {
-          "Quantity": 19,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3230,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 34.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 152,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 19,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_39",
-      "Inputs": [
-        {
-          "Quantity": 19.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3315,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 35.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 156,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 19.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_40",
-      "Inputs": [
-        {
-          "Quantity": 20,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3400,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 36,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 160,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 20,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_41",
-      "Inputs": [
-        {
-          "Quantity": 20.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3485,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 36.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 164,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 20.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_42",
-      "Inputs": [
-        {
-          "Quantity": 21,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3570,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 37.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 168,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 21,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_43",
-      "Inputs": [
-        {
-          "Quantity": 21.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3655,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 38.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 172,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 21.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_44",
-      "Inputs": [
-        {
-          "Quantity": 22,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3740,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 39.2,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 176,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 22,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_45",
-      "Inputs": [
-        {
-          "Quantity": 22.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3825,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 40,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 180,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 22.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_46",
-      "Inputs": [
-        {
-          "Quantity": 23,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3910,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 40.8,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 184,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 23,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_47",
-      "Inputs": [
-        {
-          "Quantity": 23.5,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 3995,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 41.6,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 188,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 23.5,
-          "ProductId": "Water"
-        }
-      ],
-      "MachineBindings": [
-        {
-          "MachineId": "DataCenter",
-          "DurationSeconde": "60",
-          "OutputMultiplier": 1
-        }
-      ]
-    },
-    {
-      "RecipeId": "DataCenter_RackComputation_48",
-      "Inputs": [
-        {
-          "Quantity": 24,
-          "ProductId": "ChilledWater"
-        },
-        {
-          "Quantity": 4080,
-          "ProductId": "Electricity"
-        },
-        {
-          "Quantity": 42.4,
-          "ProductId": "MaintenanceT3"
-        }
-      ],
-      "Outputs": [
-        {
-          "Quantity": 192,
-          "ProductId": "Computing"
-        },
-        {
-          "Quantity": 24,
-          "ProductId": "Water"
+      "Levels": [
+        {
+          "Level": 0,
+          "Inputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 1,
+          "Inputs": [
+            {
+              "Quantity": 0.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 85,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 4.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 0.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 2,
+          "Inputs": [
+            {
+              "Quantity": 1,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 170,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 5.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 1,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 3,
+          "Inputs": [
+            {
+              "Quantity": 1.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 255,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 6.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 1.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 4,
+          "Inputs": [
+            {
+              "Quantity": 2,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 340,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 7.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 2,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 5,
+          "Inputs": [
+            {
+              "Quantity": 2.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 425,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 20,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 2.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 6,
+          "Inputs": [
+            {
+              "Quantity": 3,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 510,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 8.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 24,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 3,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 7,
+          "Inputs": [
+            {
+              "Quantity": 3.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 595,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 9.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 28,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 3.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 8,
+          "Inputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 680,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 10.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 32,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 4,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 9,
+          "Inputs": [
+            {
+              "Quantity": 4.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 765,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 11.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 36,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 4.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 10,
+          "Inputs": [
+            {
+              "Quantity": 5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 850,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 12,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 40,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 11,
+          "Inputs": [
+            {
+              "Quantity": 5.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 935,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 12.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 44,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 5.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 12,
+          "Inputs": [
+            {
+              "Quantity": 6,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1020,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 13.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 48,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 6,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 13,
+          "Inputs": [
+            {
+              "Quantity": 6.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1105,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 14.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 52,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 6.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 14,
+          "Inputs": [
+            {
+              "Quantity": 7,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1190,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 15.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 56,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 7,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 15,
+          "Inputs": [
+            {
+              "Quantity": 7.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1275,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 16,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 60,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 7.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 16,
+          "Inputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1360,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 16.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 64,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 8,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 17,
+          "Inputs": [
+            {
+              "Quantity": 8.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1445,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 17.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 68,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 8.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 18,
+          "Inputs": [
+            {
+              "Quantity": 9,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1530,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 18.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 72,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 9,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 19,
+          "Inputs": [
+            {
+              "Quantity": 9.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1615,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 19.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 76,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 9.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 20,
+          "Inputs": [
+            {
+              "Quantity": 10,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1700,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 20,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 80,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 10,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 21,
+          "Inputs": [
+            {
+              "Quantity": 10.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1785,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 20.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 84,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 10.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 22,
+          "Inputs": [
+            {
+              "Quantity": 11,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1870,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 21.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 88,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 11,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 23,
+          "Inputs": [
+            {
+              "Quantity": 11.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 1955,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 22.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 92,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 11.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 24,
+          "Inputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2040,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 23.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 96,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 12,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 25,
+          "Inputs": [
+            {
+              "Quantity": 12.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2125,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 24,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 100,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 12.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 26,
+          "Inputs": [
+            {
+              "Quantity": 13,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2210,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 24.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 104,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 13,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 27,
+          "Inputs": [
+            {
+              "Quantity": 13.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2295,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 25.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 108,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 13.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 28,
+          "Inputs": [
+            {
+              "Quantity": 14,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2380,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 26.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 112,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 14,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 29,
+          "Inputs": [
+            {
+              "Quantity": 14.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2465,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 27.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 116,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 14.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 30,
+          "Inputs": [
+            {
+              "Quantity": 15,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2550,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 28,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 120,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 15,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 31,
+          "Inputs": [
+            {
+              "Quantity": 15.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2635,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 28.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 124,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 15.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 32,
+          "Inputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2720,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 29.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 128,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 16,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 33,
+          "Inputs": [
+            {
+              "Quantity": 16.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2805,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 30.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 132,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 16.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 34,
+          "Inputs": [
+            {
+              "Quantity": 17,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2890,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 31.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 136,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 17,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 35,
+          "Inputs": [
+            {
+              "Quantity": 17.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 2975,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 32,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 140,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 17.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 36,
+          "Inputs": [
+            {
+              "Quantity": 18,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3060,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 32.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 144,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 18,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 37,
+          "Inputs": [
+            {
+              "Quantity": 18.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3145,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 33.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 148,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 18.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 38,
+          "Inputs": [
+            {
+              "Quantity": 19,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3230,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 34.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 152,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 19,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 39,
+          "Inputs": [
+            {
+              "Quantity": 19.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3315,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 35.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 156,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 19.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 40,
+          "Inputs": [
+            {
+              "Quantity": 20,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3400,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 36,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 160,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 20,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 41,
+          "Inputs": [
+            {
+              "Quantity": 20.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3485,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 36.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 164,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 20.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 42,
+          "Inputs": [
+            {
+              "Quantity": 21,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3570,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 37.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 168,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 21,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 43,
+          "Inputs": [
+            {
+              "Quantity": 21.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3655,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 38.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 172,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 21.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 44,
+          "Inputs": [
+            {
+              "Quantity": 22,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3740,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 39.2,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 176,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 22,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 45,
+          "Inputs": [
+            {
+              "Quantity": 22.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3825,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 40,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 180,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 22.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 46,
+          "Inputs": [
+            {
+              "Quantity": 23,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3910,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 40.8,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 184,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 23,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 47,
+          "Inputs": [
+            {
+              "Quantity": 23.5,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 3995,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 41.6,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 188,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 23.5,
+              "ProductId": "Water"
+            }
+          ]
+        },
+        {
+          "Level": 48,
+          "Inputs": [
+            {
+              "Quantity": 24,
+              "ProductId": "ChilledWater"
+            },
+            {
+              "Quantity": 4080,
+              "ProductId": "Electricity"
+            },
+            {
+              "Quantity": 42.4,
+              "ProductId": "MaintenanceT3"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 192,
+              "ProductId": "Computing"
+            },
+            {
+              "Quantity": 24,
+              "ProductId": "Water"
+            }
+          ]
         }
       ],
       "MachineBindings": [
@@ -13675,6 +13477,967 @@
         {
           "MachineId": "MicrochipMachineT2",
           "DurationSeconde": "20",
+          "OutputMultiplier": 1
+        }
+      ]
+    },
+    {
+      "RecipeId": "NuclearReactor_Uranium",
+      "MaxLevel": 3,
+      "Inputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "UraniumRod"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "Water"
+        }
+      ],
+      "Outputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "SpentFuel"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "SteamHi"
+        }
+      ],
+      "Levels": [
+        {
+          "Level": 0,
+          "Inputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 1,
+          "Inputs": [
+            {
+              "Quantity": 1,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 1,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 2,
+          "Inputs": [
+            {
+              "Quantity": 2,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 2,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 3,
+          "Inputs": [
+            {
+              "Quantity": 3,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 576,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 3,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 576,
+              "ProductId": "SteamHi"
+            }
+          ]
+        }
+      ],
+      "MachineBindings": [
+        {
+          "MachineId": "NuclearReactor",
+          "DurationSeconde": "120",
+          "OutputMultiplier": 1
+        }
+      ]
+    },
+    {
+      "RecipeId": "NuclearReactorT2_Uranium",
+      "MaxLevel": 4,
+      "Inputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "UraniumRod"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "Water"
+        }
+      ],
+      "Outputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "SpentFuel"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "SteamHi"
+        }
+      ],
+      "Levels": [
+        {
+          "Level": 0,
+          "Inputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 1,
+          "Inputs": [
+            {
+              "Quantity": 1,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 1,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 2,
+          "Inputs": [
+            {
+              "Quantity": 2,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 2,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 3,
+          "Inputs": [
+            {
+              "Quantity": 3,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 576,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 3,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 576,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 4,
+          "Inputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "UraniumRod"
+            },
+            {
+              "Quantity": 768,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "SpentFuel"
+            },
+            {
+              "Quantity": 768,
+              "ProductId": "SteamHi"
+            }
+          ]
+        }
+      ],
+      "MachineBindings": [
+        {
+          "MachineId": "NuclearReactorT2",
+          "DurationSeconde": "120",
+          "OutputMultiplier": 1
+        }
+      ]
+    },
+    {
+      "RecipeId": "NuclearReactorT2_Mox",
+      "MaxLevel": 4,
+      "Inputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "MoxRod"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "Water"
+        }
+      ],
+      "Outputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "SpentMox"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "SteamHi"
+        }
+      ],
+      "Levels": [
+        {
+          "Level": 0,
+          "Inputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "MoxRod"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "SpentMox"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 1,
+          "Inputs": [
+            {
+              "Quantity": 1,
+              "ProductId": "MoxRod"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 1,
+              "ProductId": "SpentMox"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 2,
+          "Inputs": [
+            {
+              "Quantity": 2,
+              "ProductId": "MoxRod"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 2,
+              "ProductId": "SpentMox"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 3,
+          "Inputs": [
+            {
+              "Quantity": 3,
+              "ProductId": "MoxRod"
+            },
+            {
+              "Quantity": 576,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 3,
+              "ProductId": "SpentMox"
+            },
+            {
+              "Quantity": 576,
+              "ProductId": "SteamHi"
+            }
+          ]
+        },
+        {
+          "Level": 4,
+          "Inputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "MoxRod"
+            },
+            {
+              "Quantity": 768,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "SpentMox"
+            },
+            {
+              "Quantity": 768,
+              "ProductId": "SteamHi"
+            }
+          ]
+        }
+      ],
+      "MachineBindings": [
+        {
+          "MachineId": "NuclearReactorT2",
+          "DurationSeconde": "120",
+          "OutputMultiplier": 1
+        }
+      ]
+    },
+    {
+      "RecipeId": "FastBreederReactor_CoreOnly",
+      "MaxLevel": 4,
+      "Inputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "CoreFuel"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "Water"
+        }
+      ],
+      "Outputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "CoreFuelDirty"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "SteamSp"
+        }
+      ],
+      "Levels": [
+        {
+          "Level": 0,
+          "Inputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 1,
+          "Inputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 96,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 96,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 2,
+          "Inputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 3,
+          "Inputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 288,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 288,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 4,
+          "Inputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "SteamSp"
+            }
+          ]
+        }
+      ],
+      "MachineBindings": [
+        {
+          "MachineId": "FastBreederReactor",
+          "DurationSeconde": "60",
+          "OutputMultiplier": 1
+        }
+      ]
+    },
+    {
+      "RecipeId": "FastBreederReactor_Breeding1x",
+      "MaxLevel": 4,
+      "Inputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "CoreFuel"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "BlanketFuel"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "Water"
+        }
+      ],
+      "Outputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "CoreFuelDirty"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "BlanketFuelEnriched"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "SteamSp"
+        }
+      ],
+      "Levels": [
+        {
+          "Level": 0,
+          "Inputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 1,
+          "Inputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 4,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 96,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 4,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 96,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 2,
+          "Inputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 8,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 8,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 192,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 3,
+          "Inputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 12,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 288,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 12,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 288,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 4,
+          "Inputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 16,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 16,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 384,
+              "ProductId": "SteamSp"
+            }
+          ]
+        }
+      ],
+      "MachineBindings": [
+        {
+          "MachineId": "FastBreederReactor",
+          "DurationSeconde": "60",
+          "OutputMultiplier": 1
+        }
+      ]
+    },
+    {
+      "RecipeId": "FastBreederReactor_Breeding3x",
+      "MaxLevel": 4,
+      "Inputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "CoreFuel"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "BlanketFuel"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "Water"
+        }
+      ],
+      "Outputs": [
+        {
+          "Quantity": 0,
+          "ProductId": "CoreFuelDirty"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "BlanketFuelEnriched"
+        },
+        {
+          "Quantity": 0,
+          "ProductId": "SteamSp"
+        }
+      ],
+      "Levels": [
+        {
+          "Level": 0,
+          "Inputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 0,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 0,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 1,
+          "Inputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 12,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 24,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 4,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 12,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 24,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 2,
+          "Inputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 24,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 48,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 8,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 24,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 48,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 3,
+          "Inputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 36,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 72,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 12,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 36,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 72,
+              "ProductId": "SteamSp"
+            }
+          ]
+        },
+        {
+          "Level": 4,
+          "Inputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "CoreFuel"
+            },
+            {
+              "Quantity": 48,
+              "ProductId": "BlanketFuel"
+            },
+            {
+              "Quantity": 96,
+              "ProductId": "Water"
+            }
+          ],
+          "Outputs": [
+            {
+              "Quantity": 16,
+              "ProductId": "CoreFuelDirty"
+            },
+            {
+              "Quantity": 48,
+              "ProductId": "BlanketFuelEnriched"
+            },
+            {
+              "Quantity": 96,
+              "ProductId": "SteamSp"
+            }
+          ]
+        }
+      ],
+      "MachineBindings": [
+        {
+          "MachineId": "FastBreederReactor",
+          "DurationSeconde": "60",
           "OutputMultiplier": 1
         }
       ]

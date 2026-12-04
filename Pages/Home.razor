@@ -3283,6 +3283,12 @@
                 while (machineClone.CurrentMachineId != machineSrc.CurrentMachineId && machineClone.Upgrade()) { }
             }
 
+            // Recopie le niveau d'utilisation (DataCenter, Réacteurs...)
+            if (machineSrc.HasLevels)
+            {
+                machineClone.SetLevel(machineSrc.CurrentLevel);
+            }
+
             // Restaure l'ordre exact personnalisé des ports d'entrée et de sortie
             var orderedInputs = machineSrc.Recipe.Inputs.Select(i => i.ProductId).ToList();
             var orderedOutputs = machineSrc.Recipe.Outputs.Select(o => o.ProductId).ToList();
@@ -3516,6 +3522,10 @@
                         RecipeId = node.Recipe.RecipeId,
                         MachineId = node.CurrentMachineId,
                         Multiplier = node.Multiplier,
+
+                        // Sauvegarde du niveau d'utilisation (DataCenter, Réacteurs...) ---
+                        Level = node.HasLevels ? node.CurrentLevel : null,
+
                         X = node.Position.X,
                         Y = node.Position.Y,
 
@@ -3655,17 +3665,17 @@
             }
 
             // Rétrocompatibilité avec les anciennes sauvegardes mono-onglet (v1.x)
-            if (saveData.Tabs.Count == 0 && (saveData.Nodes.Count > 0 || saveData.Storages.Count > 0))
-            {
-                saveData.Tabs.Add(new SavedTabData
-                {
-                    TabId = Guid.NewGuid().ToString("N"),
-                    Name = "Principal",
-                    Nodes = saveData.Nodes,
-                    Storages = saveData.Storages,
-                    Links = saveData.Links
-                });
-            }
+            // if (saveData.Tabs.Count == 0 && (saveData.Nodes.Count > 0 || saveData.Storages.Count > 0))
+            // {
+            //     saveData.Tabs.Add(new SavedTabData
+            //     {
+            //         TabId = Guid.NewGuid().ToString("N"),
+            //         Name = "Principal",
+            //         Nodes = saveData.Nodes,
+            //         Storages = saveData.Storages,
+            //         Links = saveData.Links
+            //     });
+            // }
 
             // 2. Vider le diagramme actuel
             // (instantané grâce à _isBulkUpdating = true)
@@ -3706,6 +3716,7 @@
                 for (int i = 0; i < savedTab.Nodes.Count; i++)
                 {
                     var savedNode = savedTab.Nodes[i];
+
                     // Recherche de la recette dans les données chargées
                     var recipe = Recipes.FirstOrDefault(r => r.RecipeId == savedNode.RecipeId);
 
@@ -3717,13 +3728,19 @@
                             Multiplier = savedNode.Multiplier
                         };
 
-                        // Restauration du niveau de machine si nécessaire
+                        // Restauration du niveau (Tier) de la machine si necessaire
                         if (!string.IsNullOrWhiteSpace(savedNode.MachineId) && node.CurrentMachineId != savedNode.MachineId)
                         {
                             while (node.CurrentMachineId != savedNode.MachineId && node.Upgrade()) { }
                         }
 
-                        // Reconstitution de l'ordre personnalisé des ports
+                        // Restauration du niveau d'utilisation (DataCenter, Réacteurs...) ---
+                        if (savedNode.Level.HasValue && node.HasLevels)
+                        {
+                            node.SetLevel(savedNode.Level.Value);
+                        }
+
+                        // Restauration de l'ordre personnalisé des ports
                         node.ApplyCustomPortOrder(savedNode.OrderedInputProductIds, savedNode.OrderedOutputProductIds);
 
                         tab.Diagram.Nodes.Add(node);

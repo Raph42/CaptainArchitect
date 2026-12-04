@@ -58,14 +58,22 @@ public record RecipeItem(
     string ProductId
 );
 
+// Palier d'utilisation pour les machines à niveaux (DataCenter, NuclearReactor, FastBreederReactor...)
+public record RecipeLevel(
+    int Level,
+    List<RecipeItem> Inputs,
+    List<RecipeItem> Outputs
+);
+
 // Entrées dans la liste "Recipes"
 public record Recipe(
     string RecipeId,
     List<RecipeItem> Inputs,
     List<RecipeItem> Outputs,
-    List<MachineBinding> MachineBindings
+    List<MachineBinding> MachineBindings,
+    int? MaxLevel = null,
+    List<RecipeLevel>? Levels = null
 )
-
 
 
 {

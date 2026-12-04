@@ -19,6 +19,19 @@ public class MachineNodeModel : NodeModel
     // Index de la machine actuellement sélectionnée dans Recipe.MachineBindings
     public int CurrentBindingIndex { get; private set; } = 0;
 
+    // Gestion des niveaux d'utilisation (DataCenter, Réacteurs nucléaires...) ---
+    public int CurrentLevel { get; private set; } = 0;
+
+    // Indique si la recette dispose d'un sélecteur de niveau (MaxLevel > 0 et liste Levels renseignée)
+    public bool HasLevels => Recipe.MaxLevel.HasValue && Recipe.MaxLevel.Value > 0 && Recipe.Levels != null && Recipe.Levels.Count > 0;
+
+    // Niveau maximum autorisé pour cette recette
+    public int MaxLevel => Recipe.MaxLevel ?? 0;
+
+    // Vérifie si on peut diminuer ou augmenter le niveau (entre 0 et MaxLevel)
+    public bool CanDecreaseLevel => HasLevels && CurrentLevel > 0;
+    public bool CanIncreaseLevel => HasLevels && CurrentLevel < MaxLevel;
+
     // Durée de cycle pour la machine active
     public decimal DurationSeconds { get; private set; } = 20m;
 
@@ -48,8 +61,16 @@ public class MachineNodeModel : NodeModel
             recipe.RecipeId,
             new List<RecipeItem>(recipe.Inputs),
             new List<RecipeItem>(recipe.Outputs),
-            recipe.MachineBindings != null ? new List<MachineBinding>(recipe.MachineBindings) : new List<MachineBinding>()
+            recipe.MachineBindings != null ? new List<MachineBinding>(recipe.MachineBindings) : new List<MachineBinding>(),
+            recipe.MaxLevel,
+            recipe.Levels
         );
+
+        // Si la recette fonctionne par niveaux (DataCenter, Réacteurs...), on l'initialise au niveau 1 par défaut
+        if (HasLevels)
+        {
+            SetLevel(1);
+        }
 
         Title = recipe.RecipeId;
 
@@ -115,6 +136,7 @@ public class MachineNodeModel : NodeModel
         return false;
     }
 
+
     // Améliorer la machine
     public bool Upgrade()
     {
@@ -127,6 +149,54 @@ public class MachineNodeModel : NodeModel
         }
         return false;
     }
+
+
+    /// <summary>
+    /// Applique un niveau spécifique et met à jour les quantités des entrées/sorties
+    /// tout en préservant l'ordre personnalisé des ports sur la carte.
+    /// </summary>
+    public bool SetLevel(int newLevel)
+    {
+        if (!HasLevels) return false;
+
+        int clampedLevel = Math.Clamp(newLevel, 0, MaxLevel);
+        var levelData = Recipe.Levels!.FirstOrDefault(l => l.Level == clampedLevel);
+        if (levelData == null) return false;
+
+        CurrentLevel = clampedLevel;
+
+        // Met à jour les quantités d'entrées en respectant l'ordre actuel des ports
+        for (int i = 0; i < Recipe.Inputs.Count; i++)
+        {
+            var productId = Recipe.Inputs[i].ProductId;
+            var updatedItem = levelData.Inputs.FirstOrDefault(x => x.ProductId == productId);
+            if (updatedItem != null)
+            {
+                Recipe.Inputs[i] = new RecipeItem(updatedItem.Quantity, productId);
+            }
+        }
+
+        // Met à jour les quantités de sorties en respectant l'ordre actuel des ports
+        for (int i = 0; i < Recipe.Outputs.Count; i++)
+        {
+            var productId = Recipe.Outputs[i].ProductId;
+            var updatedItem = levelData.Outputs.FirstOrDefault(x => x.ProductId == productId);
+            if (updatedItem != null)
+            {
+                Recipe.Outputs[i] = new RecipeItem(updatedItem.Quantity, productId);
+            }
+        }
+
+        Refresh();
+        return true;
+    }
+
+    // Diminue le niveau d'utilisation d'un cran
+    public bool DecreaseLevel() => CanDecreaseLevel && SetLevel(CurrentLevel - 1);
+
+    // Augmente le niveau d'utilisation d'un cran
+    public bool IncreaseLevel() => CanIncreaseLevel && SetLevel(CurrentLevel + 1);
+
 
     // Met à jour la durée nominale d'après le binding actif
     private void UpdateDuration()
