@@ -90,6 +90,9 @@ public class SavedNodeData
 
     public int? Level { get; set; }
 
+    // Mode d'enrichissement sauvegardé pour le FastBreederReactor ("0", "1x", "3x")
+    public string? EnrichmentMode { get; set; }
+
     // Coordonnées sur le canvas
     public double X { get; set; }
     public double Y { get; set; }

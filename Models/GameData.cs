@@ -72,7 +72,8 @@ public record Recipe(
     List<RecipeItem> Outputs,
     List<MachineBinding> MachineBindings,
     int? MaxLevel = null,
-    List<RecipeLevel>? Levels = null
+    List<RecipeLevel>? Levels = null,
+    Dictionary<string, Recipe>? Variants = null
 )
 
 

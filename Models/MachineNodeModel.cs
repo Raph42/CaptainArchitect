@@ -32,6 +32,16 @@ public class MachineNodeModel : NodeModel
     public bool CanDecreaseLevel => HasLevels && CurrentLevel > 0;
     public bool CanIncreaseLevel => HasLevels && CurrentLevel < MaxLevel;
 
+    // Gestion du niveau d'enrichissement (FastBreederReactor : "0", "1x", "3x") ---
+    public string CurrentEnrichment { get; private set; } = "1x";
+
+    // Indique si cette recette regroupe plusieurs modes d'enrichissement
+    public bool HasEnrichmentModes => Recipe.Variants != null && Recipe.Variants.Count > 0;
+
+    // Liste ordonnée des modes disponibles pour l'affichage des boutons
+    public IReadOnlyList<string> EnrichmentModes =>
+        HasEnrichmentModes ? Recipe.Variants!.Keys.ToList() : Array.Empty<string>();
+
     // Durée de cycle pour la machine active
     public decimal DurationSeconds { get; private set; } = 20m;
 
@@ -56,23 +66,30 @@ public class MachineNodeModel : NodeModel
     {
         //Recipe = recipe;
 
-        // On clone la recette pour que les inversions de listes soient propres à cette machine posée
+        // On clone la recette pour que les inversions de listes, niveaux et enrichissements soient propres à cette machine posée
         Recipe = new Recipe(
             recipe.RecipeId,
             new List<RecipeItem>(recipe.Inputs),
             new List<RecipeItem>(recipe.Outputs),
             recipe.MachineBindings != null ? new List<MachineBinding>(recipe.MachineBindings) : new List<MachineBinding>(),
             recipe.MaxLevel,
-            recipe.Levels
+            recipe.Levels,
+            recipe.Variants
         );
+
+        Title = recipe.RecipeId;
+
+        // Si la recette possède des variantes d'enrichissement, on initialise sur "1x" par défaut
+        if (HasEnrichmentModes)
+        {
+            CurrentEnrichment = Recipe.Variants!.ContainsKey("1x") ? "1x" : Recipe.Variants.Keys.First();
+        }
 
         // Si la recette fonctionne par niveaux (DataCenter, Réacteurs...), on l'initialise au niveau 1 par défaut
         if (HasLevels)
         {
             SetLevel(1);
         }
-
-        Title = recipe.RecipeId;
 
         // Initialise la durée sur la première machine disponible
         UpdateDuration();
@@ -151,6 +168,23 @@ public class MachineNodeModel : NodeModel
     }
 
 
+
+    /// <summary>
+    /// Change le mode d'enrichissement (ex: "0", "1x", "3x" sur le FastBreederReactor)
+    /// et réapplique immédiatement les quantités du niveau de puissance actuel.
+    /// </summary>
+    public bool SetEnrichment(string mode)
+    {
+        if (!HasEnrichmentModes || !Recipe.Variants!.ContainsKey(mode))
+            return false;
+
+        CurrentEnrichment = mode;
+
+        // Réapplique le niveau actuel avec la nouvelle variante (met à jour Inputs et Outputs)
+        return SetLevel(CurrentLevel);
+    }
+
+
     /// <summary>
     /// Applique un niveau spécifique et met à jour les quantités des entrées/sorties
     /// tout en préservant l'ordre personnalisé des ports sur la carte.
@@ -159,32 +193,35 @@ public class MachineNodeModel : NodeModel
     {
         if (!HasLevels) return false;
 
+        // Sélectionne la recette source correspondant à la variante active (ou la recette principale)
+        Recipe activeRecipe = (HasEnrichmentModes && Recipe.Variants!.TryGetValue(CurrentEnrichment, out var variant))
+            ? variant
+            : Recipe;
+
         int clampedLevel = Math.Clamp(newLevel, 0, MaxLevel);
-        var levelData = Recipe.Levels!.FirstOrDefault(l => l.Level == clampedLevel);
+        var levelData = activeRecipe.Levels!.FirstOrDefault(l => l.Level == clampedLevel);
         if (levelData == null) return false;
 
         CurrentLevel = clampedLevel;
 
         // Met à jour les quantités d'entrées en respectant l'ordre actuel des ports
+        // (Si un produit est absent de la variante, ex: BlanketFuel en mode "0", sa quantité passe à 0)
         for (int i = 0; i < Recipe.Inputs.Count; i++)
         {
             var productId = Recipe.Inputs[i].ProductId;
             var updatedItem = levelData.Inputs.FirstOrDefault(x => x.ProductId == productId);
-            if (updatedItem != null)
-            {
-                Recipe.Inputs[i] = new RecipeItem(updatedItem.Quantity, productId);
-            }
+            decimal qty = updatedItem != null ? updatedItem.Quantity : 0m;
+            Recipe.Inputs[i] = new RecipeItem(qty, productId);
         }
 
         // Met à jour les quantités de sorties en respectant l'ordre actuel des ports
+        // (Si un produit est absent de la variante, ex: BlanketFuelEnriched en mode "0", sa quantité passe à 0)
         for (int i = 0; i < Recipe.Outputs.Count; i++)
         {
             var productId = Recipe.Outputs[i].ProductId;
             var updatedItem = levelData.Outputs.FirstOrDefault(x => x.ProductId == productId);
-            if (updatedItem != null)
-            {
-                Recipe.Outputs[i] = new RecipeItem(updatedItem.Quantity, productId);
-            }
+            decimal qty = updatedItem != null ? updatedItem.Quantity : 0m;
+            Recipe.Outputs[i] = new RecipeItem(qty, productId);
         }
 
         Refresh();

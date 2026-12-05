@@ -1754,7 +1754,7 @@
     private List<Product> _allProducts = new();
     private Product? _selectedProduct;
 
-    
+
     // Callback mis en cache une seule fois pour éviter de notifier inutilement les composants enfants via CascadingValue
     private EventCallback<string> _selectTabCallback;
 
@@ -2679,6 +2679,60 @@
     }
 
 
+
+    // Regroupe les 3 recettes du FastBreederReactor en une seule recette avec sélecteur d'enrichissement
+    private static List<Recipe> MergeFastBreederRecipes(List<Recipe> rawRecipes)
+    {
+        var coreOnly = rawRecipes.FirstOrDefault(r => r.RecipeId == "FastBreederReactor_CoreOnly");
+        var breed1x = rawRecipes.FirstOrDefault(r => r.RecipeId == "FastBreederReactor_Breeding1x");
+        var breed3x = rawRecipes.FirstOrDefault(r => r.RecipeId == "FastBreederReactor_Breeding3x");
+
+        // Si les 3 recettes ne sont pas toutes présentes, on retourne la liste telle quelle
+        if (coreOnly == null || breed1x == null || breed3x == null)
+            return rawRecipes;
+
+        // Dictionnaire des 3 variantes d'enrichissement
+        var variants = new Dictionary<string, Recipe>
+        {
+            ["0"] = coreOnly,
+            ["1x"] = breed1x,
+            ["3x"] = breed3x
+        };
+
+        // On construit la recette unifiée à partir de Breeding1x (qui possède déjà les 3 entrées et 3 sorties)
+        var unifiedFastBreeder = new Recipe(
+            RecipeId: "FastBreederReactor_Unified",
+            Inputs: new List<RecipeItem>(breed1x.Inputs),
+            Outputs: new List<RecipeItem>(breed1x.Outputs),
+            MachineBindings: new List<MachineBinding>(breed1x.MachineBindings),
+            MaxLevel: breed1x.MaxLevel,
+            Levels: breed1x.Levels,
+            Variants: variants
+        );
+
+        var result = new List<Recipe>();
+        bool inserted = false;
+
+        foreach (var r in rawRecipes)
+        {
+            if (r.RecipeId is "FastBreederReactor_CoreOnly" or "FastBreederReactor_Breeding1x" or "FastBreederReactor_Breeding3x")
+            {
+                // On insère la recette unifiée à l'emplacement de la première occurrence rencontrée
+                if (!inserted)
+                {
+                    result.Add(unifiedFastBreeder);
+                    inserted = true;
+                }
+                continue;
+            }
+            result.Add(r);
+        }
+
+        return result;
+    }
+
+
+
     // =========================================================================
     // INITIALISATION DU COMPOSANT
     // =========================================================================
@@ -2724,7 +2778,10 @@
                     ResourceService.LoadMachines(data.Machines);
                 }
 
-                Recipes = data.Recipes;
+                // Fusionne les 3 recettes du Fast Breeder Reactor en une seule recette unifiée
+                Recipes = data.Recipes != null
+                    ? MergeFastBreederRecipes(data.Recipes)
+                    : null;
 
                 // Initialise le filtre de recettes avec toutes les recettes disponibles
                 RefreshFilteredRecipes();
@@ -3289,6 +3346,12 @@
                 machineClone.SetLevel(machineSrc.CurrentLevel);
             }
 
+            // Recopie le mode d'enrichissement (FastBreederReactor : "0", "1x", "3x") ---
+            if (machineSrc.HasEnrichmentModes)
+            {
+                machineClone.SetEnrichment(machineSrc.CurrentEnrichment);
+            }
+
             // Restaure l'ordre exact personnalisé des ports d'entrée et de sortie
             var orderedInputs = machineSrc.Recipe.Inputs.Select(i => i.ProductId).ToList();
             var orderedOutputs = machineSrc.Recipe.Outputs.Select(o => o.ProductId).ToList();
@@ -3526,6 +3589,8 @@
                         // Sauvegarde du niveau d'utilisation (DataCenter, Réacteurs...) ---
                         Level = node.HasLevels ? node.CurrentLevel : null,
 
+                        EnrichmentMode = node.HasEnrichmentModes ? node.CurrentEnrichment : null,
+
                         X = node.Position.X,
                         Y = node.Position.Y,
 
@@ -3732,6 +3797,13 @@
                         if (!string.IsNullOrWhiteSpace(savedNode.MachineId) && node.CurrentMachineId != savedNode.MachineId)
                         {
                             while (node.CurrentMachineId != savedNode.MachineId && node.Upgrade()) { }
+                        }
+
+                        // Restauration du mode d'enrichissement (FastBreederReactor : "0", "1x", "3x")
+                        var targetEnrichment = savedNode.EnrichmentMode;
+                        if (!string.IsNullOrWhiteSpace(targetEnrichment) && node.HasEnrichmentModes)
+                        {
+                            node.SetEnrichment(targetEnrichment);
                         }
 
                         // Restauration du niveau d'utilisation (DataCenter, Réacteurs...) ---
@@ -4331,10 +4403,12 @@
                 RecipeId = m.Recipe.RecipeId,
                 MachineId = m.CurrentMachineId,
                 Multiplier = m.Multiplier,
+                Level = m.HasLevels ? m.CurrentLevel : null,
                 X = m.Position.X,
                 Y = m.Position.Y,
                 OrderedInputProductIds = m.Recipe.Inputs.Select(i => i.ProductId).ToList(),
-                OrderedOutputProductIds = m.Recipe.Outputs.Select(o => o.ProductId).ToList()
+                OrderedOutputProductIds = m.Recipe.Outputs.Select(o => o.ProductId).ToList(),
+                EnrichmentMode = m.HasEnrichmentModes ? m.CurrentEnrichment : null
             });
         }
 
@@ -4470,6 +4544,18 @@
                 if (!string.IsNullOrWhiteSpace(savedNode.MachineId) && node.CurrentMachineId != savedNode.MachineId)
                 {
                     while (node.CurrentMachineId != savedNode.MachineId && node.Upgrade()) { }
+                }
+
+                // Restaure le mode d'enrichissement lors du collage
+                if (!string.IsNullOrWhiteSpace(savedNode.EnrichmentMode) && node.HasEnrichmentModes)
+                {
+                    node.SetEnrichment(savedNode.EnrichmentMode);
+                }
+
+                // Restaure le niveau d'utilisation lors du collage
+                if (savedNode.Level.HasValue && node.HasLevels)
+                {
+                    node.SetLevel(savedNode.Level.Value);
                 }
 
                 node.ApplyCustomPortOrder(savedNode.OrderedInputProductIds, savedNode.OrderedOutputProductIds);

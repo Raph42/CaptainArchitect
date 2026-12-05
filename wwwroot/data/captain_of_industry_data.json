@@ -1,5 +1,5 @@
 {
-  "_generator": "CoiDataExtractor v1.1.6",
+  "_generator": "CoiDataExtractor v1.1.7",
   "_repository": "https://github.com/Raph42/CoiDataExtractor",
   "_license": "MIT License (https://opensource.org/licenses/MIT)",
   "_notice": "Generated automatically from Captain of Industry game files.",
@@ -13953,7 +13953,7 @@
           "Level": 1,
           "Inputs": [
             {
-              "Quantity": 4,
+              "Quantity": 2,
               "ProductId": "CoreFuel"
             },
             {
@@ -13963,7 +13963,7 @@
           ],
           "Outputs": [
             {
-              "Quantity": 4,
+              "Quantity": 2,
               "ProductId": "CoreFuelDirty"
             },
             {
@@ -13976,7 +13976,7 @@
           "Level": 2,
           "Inputs": [
             {
-              "Quantity": 8,
+              "Quantity": 4,
               "ProductId": "CoreFuel"
             },
             {
@@ -13986,7 +13986,7 @@
           ],
           "Outputs": [
             {
-              "Quantity": 8,
+              "Quantity": 4,
               "ProductId": "CoreFuelDirty"
             },
             {
@@ -13999,7 +13999,7 @@
           "Level": 3,
           "Inputs": [
             {
-              "Quantity": 12,
+              "Quantity": 6,
               "ProductId": "CoreFuel"
             },
             {
@@ -14009,7 +14009,7 @@
           ],
           "Outputs": [
             {
-              "Quantity": 12,
+              "Quantity": 6,
               "ProductId": "CoreFuelDirty"
             },
             {
@@ -14022,7 +14022,7 @@
           "Level": 4,
           "Inputs": [
             {
-              "Quantity": 16,
+              "Quantity": 8,
               "ProductId": "CoreFuel"
             },
             {
@@ -14032,7 +14032,7 @@
           ],
           "Outputs": [
             {
-              "Quantity": 16,
+              "Quantity": 8,
               "ProductId": "CoreFuelDirty"
             },
             {

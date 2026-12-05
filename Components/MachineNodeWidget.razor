@@ -109,11 +109,11 @@ Dans Pages/Home.razor
     @if (Node.HasLevels)
     {
         <div class="level-bar">
-            <span class="level-label">Level</span>
+            <span class="level-label">Power level</span>
             <div class="level-controls">
                 <button class="btn-level"
                         disabled="@(!Node.CanDecreaseLevel)"
-                        title="Diminuer le niveau"
+                        title="Lower the level"
                         @onclick="DecreaseLevel"
                         @onclick:stopPropagation="true">
                     -
@@ -132,11 +132,32 @@ Dans Pages/Home.razor
 
                 <button class="btn-level"
                         disabled="@(!Node.CanIncreaseLevel)"
-                        title="Augmenter le niveau"
+                        title="Increase the level"
                         @onclick="IncreaseLevel"
                         @onclick:stopPropagation="true">
                     +
                 </button>
+            </div>
+        </div>
+    }
+
+
+    <!-- Barre de sélection du niveau d'enrichissement (uniquement pour FastBreederReactor : 0, 1x, 3x) -->
+    @if (Node.HasEnrichmentModes)
+    {
+        <div class="level-bar">
+            <span class="level-label">Enrichment</span>
+            <div class="enrichment-controls">
+                @foreach (var mode in Node.EnrichmentModes)
+                {
+                    var currentMode = mode; // Copie locale pour la closure du clic
+                    <button class="btn-enrichment @(Node.CurrentEnrichment == currentMode ? "active" : "")"
+                            title="Mode d'enrichissement @currentMode"
+                            @onclick="() => SelectEnrichment(currentMode)"
+                            @onclick:stopPropagation="true">
+                        @currentMode
+                    </button>
+                }
             </div>
         </div>
     }
@@ -1058,6 +1079,39 @@ Dans Pages/Home.razor
         padding-right: 2px;
     }
 
+    /* Sélecteur segmenté pour l'enrichissement (0 / 1x / 3x) */
+    .enrichment-controls {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        background: #18181b;
+        border: 1px solid #3f3f46;
+        border-radius: 4px;
+        padding: 2px;
+    }
+
+    .btn-enrichment {
+        background: transparent;
+        color: #a1a1aa;
+        border: none;
+        border-radius: 3px;
+        padding: 2px 7px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+        .btn-enrichment:hover:not(.active) {
+            background: #27272a;
+            color: #f4f4f5;
+        }
+
+        .btn-enrichment.active {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
 </style>
 
 
@@ -1328,6 +1382,15 @@ Dans Pages/Home.razor
     }
 
 
+    // Changement du mode d'enrichissement (0, 1x, 3x) ---
+    private void SelectEnrichment(string mode)
+    {
+        if (Node.SetEnrichment(mode))
+        {
+            FlowEngine.RecalculateFlows(Diagram, ResourceService);
+        }
+    }
+
 
     // Duplication de cette machine
     private async Task DuplicateThisNode()
@@ -1351,6 +1414,13 @@ Dans Pages/Home.razor
         if (Node.HasLevels)
         {
             clone.SetLevel(Node.CurrentLevel);
+        }
+
+        // Recopie le mode d'enrichissement si applicable
+        if (Node.HasEnrichmentModes)
+        {
+            clone.SetEnrichment(Node.CurrentEnrichment);
+
         }
 
         // Recopie l'ordre des ports personnalisés
@@ -1381,11 +1451,14 @@ Dans Pages/Home.razor
     // OPTIMISATION PERFORMANCE : Bloque les rendus inutiles pendant le déplacement
     // =========================================================================
     private decimal _lastMultiplier = -1;
-    private int _lastLevel = -1;
     private bool _lastIsPaused;
     private decimal _lastEfficiency = -1;
     private string _lastMachineId = "";
     private bool _lastSelected;
+
+    // --- AJOUTS POUR POWER LEVEL ET ENRICHMENT ---
+    private int _lastLevel = -1;
+    private string _lastEnrichment = "";
 
     // Mémorise la somme des débits réels actuels pour détecter la suppression ou l'ajout d'un lien
     private decimal _lastTotalInputRates = -1;
@@ -1412,6 +1485,7 @@ Dans Pages/Home.razor
         // Si la demande aval (ou n'importe quel autre paramètre) a changé, on autorise le rendu
         if (Node.Multiplier != _lastMultiplier ||
             Node.CurrentLevel != _lastLevel ||
+            Node.CurrentEnrichment != _lastEnrichment ||
             Node.IsPaused != _lastIsPaused ||
             Node.OperationalEfficiency != _lastEfficiency ||
             Node.CurrentMachineId != _lastMachineId ||
@@ -1424,6 +1498,7 @@ Dans Pages/Home.razor
         {
             _lastMultiplier = Node.Multiplier;
             _lastLevel = Node.CurrentLevel;
+            _lastEnrichment = Node.CurrentEnrichment;
             _lastIsPaused = Node.IsPaused;
             _lastEfficiency = Node.OperationalEfficiency;
             _lastMachineId = Node.CurrentMachineId;
