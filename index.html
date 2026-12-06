@@ -8,7 +8,7 @@
     <!-- .github/workflows/deploy.yml   -->
     <!-- Pour remplacer <base href="/BlazorApp1/" /> par <base href="/BlazorApp1/" /> directement dans le dossier publié -->
     <base href="" />
-    <link href="_framework/dotnet.58jcu965ma.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-q9EmPo52H+P82nkNv1XX4UsfTSstsLfM2OXlzdLQB28=" />
+    <link href="_framework/dotnet.0qr1n33lfk.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-mBWmrAnxuHRneLWVN+B9EdaA14LjmglyREFaqZhff+c=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -16,7 +16,7 @@
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.w3qd1tpl0e.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.58jcu965ma.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.0qr1n33lfk.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.6ilbvndvcf.js",
     "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.v2rwe8u38b.js"
   },
@@ -24,8 +24,8 @@
   "integrity": {
     "./_framework/blazor.webassembly.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
     "./_framework/blazor.webassembly.w3qd1tpl0e.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
-    "./_framework/dotnet.58jcu965ma.js": "sha256-q9EmPo52H+P82nkNv1XX4UsfTSstsLfM2OXlzdLQB28=",
-    "./_framework/dotnet.js": "sha256-q9EmPo52H+P82nkNv1XX4UsfTSstsLfM2OXlzdLQB28=",
+    "./_framework/dotnet.0qr1n33lfk.js": "sha256-mBWmrAnxuHRneLWVN+B9EdaA14LjmglyREFaqZhff+c=",
+    "./_framework/dotnet.js": "sha256-mBWmrAnxuHRneLWVN+B9EdaA14LjmglyREFaqZhff+c=",
     "./_framework/dotnet.native.6ilbvndvcf.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.native.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.runtime.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U=",
@@ -328,8 +328,52 @@
                                 }
                             }, 120);
                         }, { capture: true, passive: false });
-                    }
+                    },
+
+
+
+                    // Cache des éléments DOM actifs pour éviter querySelector à 60/120 FPS
+                    _activeContainer: null,
+                    _htmlLayer: null,
+                    _svgLayer: null,
+
+                    // Bornes minimale et maximale autorisées pour le zoom (indispensables pour Math.min / Math.max)
+                    MIN_ZOOM: 0.15,
+                    MAX_ZOOM: 1.3,
+
+                    // --- AJOUT : Réinitialise le cache lors d'un changement d'onglet ou d'un chargement ---
+                    resetCache: function () {
+                        this._activeContainer = null;
+                        this._htmlLayer = null;
+                        this._svgLayer = null;
+                        this._isPanning = false;
+                        this._isDraggingNode = false;
+                        this._hasMoved = false;
+                        if (this._zoomSyncTimer) {
+                            clearTimeout(this._zoomSyncTimer);
+                            this._zoomSyncTimer = null;
+                        }
+                    },
+
+                    // Met en cache le conteneur et les deux calques (HTML + SVG)
+                    // Vérifie document.contains(...) pour ne jamais réutiliser le DOM d'un ancien onglet détruit
+                    _cacheLayers: function (container) {
+                        if (!container) return false;
+                        if (this._activeContainer !== container ||
+                            !document.contains(this._activeContainer) ||
+                            !this._htmlLayer ||
+                            !this._svgLayer) {
+                            this._activeContainer = container;
+                            this._htmlLayer = container.querySelector('.diagram-html-layer');
+                            this._svgLayer = container.querySelector('.diagram-svg-layer');
+                        }
+                        return !!(this._htmlLayer || this._svgLayer);
+                    },
+
+
                 };
+
+
 
     </script>
 
