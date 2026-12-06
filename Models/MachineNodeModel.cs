@@ -32,6 +32,19 @@ public class MachineNodeModel : NodeModel
     public bool CanDecreaseLevel => HasLevels && CurrentLevel > 0;
     public bool CanIncreaseLevel => HasLevels && CurrentLevel < MaxLevel;
 
+    // Débit d'eau de refroidissement du cœur pour les réacteurs nucléaires
+    // Retourne 16/m par réacteur dès que le niveau de puissance est >= 1 (0/m au niveau 0 ou sur les autres machines)
+    public decimal CoolingWaterRatePerMin
+    {
+        get
+        {
+            if (CurrentLevel <= 0) return 0m;
+
+            bool isNuclearReactor = CurrentMachineId is "NuclearReactor" or "NuclearReactorT2" or "FastBreederReactor";
+            return isNuclearReactor ? 16m * Multiplier : 0m;
+        }
+    }
+
     // Gestion du niveau d'enrichissement (FastBreederReactor : "0", "1x", "3x") ---
     public string CurrentEnrichment { get; private set; } = "1x";
 

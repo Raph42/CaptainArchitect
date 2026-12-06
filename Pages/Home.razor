@@ -2679,6 +2679,110 @@
     }
 
 
+    /// <summary>
+    /// Enrichit les recettes des réacteurs nucléaires (T1, T2 et Fast Breeder)
+    /// avec le circuit de refroidissement du cœur du jeu :
+    /// +16/m d'eau (Water) en entrée et +16/m de vapeur épuisée (SteamDepleted) en sortie
+    /// dès que le réacteur tourne (Power level >= 1).
+    /// </summary>
+    private static List<Recipe> AddNuclearCoolingCircuit(List<Recipe> rawRecipes)
+    {
+        // Identifiants des machines réacteurs nucléaires concernées
+        var nuclearMachineIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "NuclearReactor",
+            "NuclearReactorT2",
+            "FastBreederReactor"
+        };
+
+        var updatedRecipes = new List<Recipe>(rawRecipes.Count);
+
+        foreach (var recipe in rawRecipes)
+        {
+            var binding = recipe.MachineBindings?.FirstOrDefault();
+
+            // Si la recette ne concerne pas un réacteur nucléaire ou n'a pas de paliers (Levels), on la garde telle quelle
+            if (binding == null || !nuclearMachineIds.Contains(binding.MachineId) || recipe.Levels == null || recipe.Levels.Count == 0)
+            {
+                updatedRecipes.Add(recipe);
+                continue;
+            }
+
+            // Calcul de la quantité par cycle correspondant exactement à 16/m selon la durée de cycle de la recette
+            // (ex: 32 unités pour un cycle de 120s sur NuclearReactor T1/T2 ; 16 unités pour un cycle de 60s sur FastBreeder)
+            decimal durationSec = 60m;
+            if (decimal.TryParse(binding.DurationSeconde, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsedDur) && parsedDur > 0m)
+            {
+                durationSec = parsedDur;
+            }
+            decimal coolingQtyPerCycle = (16m * durationSec) / 60m;
+
+            // 1. Mise à jour de la liste racine Outputs pour inclure le port de sortie "SteamDepleted"
+            //    ("Water" existe déjà dans Inputs, donc aucun nouveau port d'entrée à ajouter)
+            var newRootOutputs = new List<RecipeItem>(recipe.Outputs);
+            if (!newRootOutputs.Any(o => string.Equals(o.ProductId, "SteamDepleted", StringComparison.OrdinalIgnoreCase)))
+            {
+                newRootOutputs.Add(new RecipeItem(0m, "SteamDepleted"));
+            }
+
+            // 2. Mise à jour de chaque palier (Level 0 à MaxLevel)
+            var newLevels = new List<RecipeLevel>(recipe.Levels.Count);
+
+            foreach (var lvl in recipe.Levels)
+            {
+                // Au niveau 0 (réacteur arrêté), le refroidissement est à 0 ; à partir du niveau 1, il consomme/rejette 16/m
+                decimal coolingAmount = lvl.Level > 0 ? coolingQtyPerCycle : 0m;
+
+                // Copie des entrées du palier en additionnant l'eau de refroidissement à l'eau primaire existante
+                var newLvlInputs = new List<RecipeItem>();
+                bool waterUpdated = false;
+
+                foreach (var inp in lvl.Inputs)
+                {
+                    if (string.Equals(inp.ProductId, "Water", StringComparison.OrdinalIgnoreCase))
+                    {
+                        newLvlInputs.Add(new RecipeItem(inp.Quantity + coolingAmount, inp.ProductId));
+                        waterUpdated = true;
+                    }
+                    else
+                    {
+                        newLvlInputs.Add(inp);
+                    }
+                }
+
+                // Sécurité au cas où "Water" n'était pas déjà présent
+                if (!waterUpdated)
+                {
+                    newLvlInputs.Add(new RecipeItem(coolingAmount, "Water"));
+                }
+
+                // Copie des sorties du palier en ajoutant "SteamDepleted"
+                var newLvlOutputs = new List<RecipeItem>(lvl.Outputs);
+                int depletedIdx = newLvlOutputs.FindIndex(o => string.Equals(o.ProductId, "SteamDepleted", StringComparison.OrdinalIgnoreCase));
+                if (depletedIdx >= 0)
+                {
+                    newLvlOutputs[depletedIdx] = new RecipeItem(newLvlOutputs[depletedIdx].Quantity + coolingAmount, "SteamDepleted");
+                }
+                else
+                {
+                    newLvlOutputs.Add(new RecipeItem(coolingAmount, "SteamDepleted"));
+                }
+
+                newLevels.Add(new RecipeLevel(lvl.Level, newLvlInputs, newLvlOutputs));
+            }
+
+            // Remplace la recette par sa version enrichie avec le refroidissement
+            updatedRecipes.Add(recipe with
+            {
+                Outputs = newRootOutputs,
+                Levels = newLevels
+            });
+        }
+
+        return updatedRecipes;
+    }
+
+
 
     // Regroupe les 3 recettes du FastBreederReactor en une seule recette avec sélecteur d'enrichissement
     private static List<Recipe> MergeFastBreederRecipes(List<Recipe> rawRecipes)
@@ -2778,9 +2882,10 @@
                     ResourceService.LoadMachines(data.Machines);
                 }
 
-                // Fusionne les 3 recettes du Fast Breeder Reactor en une seule recette unifiée
+                // Ajoute le circuit de refroidissement (+16/m Water -> +16/m SteamDepleted) sur tous les réacteurs nucléaires,
+                // puis fusionne les 3 recettes du Fast Breeder Reactor en une seule recette unifiée
                 Recipes = data.Recipes != null
-                    ? MergeFastBreederRecipes(data.Recipes)
+                    ? MergeFastBreederRecipes(AddNuclearCoolingCircuit(data.Recipes))
                     : null;
 
                 // Initialise le filtre de recettes avec toutes les recettes disponibles

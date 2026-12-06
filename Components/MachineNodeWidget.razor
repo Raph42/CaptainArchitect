@@ -219,7 +219,21 @@ Dans Pages/Home.razor
                         }
 
                         <!-- Pile de débits (lignes 1, 2, 3) -->
-                        <div class="rate-stack">
+                        @{
+                            // Détecte s'il s'agit de l'entrée Water d'un réacteur nucléaire avec refroidissement actif
+                            bool hasCoolingDetail = string.Equals(input.ProductId, "Water", StringComparison.OrdinalIgnoreCase)
+                                                    && Node.CoolingWaterRatePerMin > 0m;
+
+                            decimal coolingRate = Node.CoolingWaterRatePerMin;
+                            decimal primaryWaterRate = theoreticalRate - coolingRate;
+
+                            // Infobulle détaillée au survol (ex: "96 + 16 cooling/m (Total: 112/m)")
+                            string inputTooltip = hasCoolingDetail
+                                ? $"{primaryWaterRate:0.#} + {coolingRate:0.#} cooling/m (Total: {theoreticalRate:0.#}/m)"
+                                : "Theoretical flow rate required by the recipe";
+                        }
+
+                        <div class="rate-stack" title="@inputTooltip">
                             @* Ligne 1 : Débit théorique total + Débit de base si Multiplier > 1 *@
 
                             <span class="rate-theoretical" title="Theoretical flow rate required by the recipe">
@@ -229,6 +243,14 @@ Dans Pages/Home.razor
                                     <span class="rate-base">(@Node.GetBaseInputRatePerMin(input).ToString("0.#"))</span>
                                 }
                             </span>
+
+                            @* Détail spécifique aux centrales nucléaires : décomposition vapeur + refroidissement *@
+                            @if (hasCoolingDetail)
+                            {
+                                <span class="rate-cooling-detail">
+                                    @primaryWaterRate.ToString("0.#") + @coolingRate.ToString("0.#") cooling
+                                </span>
+                            }
 
                             @if (hasLinks)
                             {
@@ -748,6 +770,15 @@ Dans Pages/Home.razor
         font-size: 0.72rem;
         font-weight: normal;
         opacity: 0.85;
+    }
+
+    /* Détail du refroidissement nucléaire (ex: "96 + 16 cooling") */
+    .rate-cooling-detail {
+        color: #7dd3fc;
+        font-size: 0.62rem;
+        font-weight: 500;
+        line-height: 1.1;
+        white-space: nowrap;
     }
 
     /* Ligne 2 : Débit actuel réel */
