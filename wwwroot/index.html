@@ -310,8 +310,52 @@
                                 }
                             }, 120);
                         }, { capture: true, passive: false });
-                    }
+                    },
+
+
+
+                    // Cache des éléments DOM actifs pour éviter querySelector à 60/120 FPS
+                    _activeContainer: null,
+                    _htmlLayer: null,
+                    _svgLayer: null,
+
+                    // Bornes minimale et maximale autorisées pour le zoom (indispensables pour Math.min / Math.max)
+                    MIN_ZOOM: 0.15,
+                    MAX_ZOOM: 1.3,
+
+                    // --- AJOUT : Réinitialise le cache lors d'un changement d'onglet ou d'un chargement ---
+                    resetCache: function () {
+                        this._activeContainer = null;
+                        this._htmlLayer = null;
+                        this._svgLayer = null;
+                        this._isPanning = false;
+                        this._isDraggingNode = false;
+                        this._hasMoved = false;
+                        if (this._zoomSyncTimer) {
+                            clearTimeout(this._zoomSyncTimer);
+                            this._zoomSyncTimer = null;
+                        }
+                    },
+
+                    // Met en cache le conteneur et les deux calques (HTML + SVG)
+                    // Vérifie document.contains(...) pour ne jamais réutiliser le DOM d'un ancien onglet détruit
+                    _cacheLayers: function (container) {
+                        if (!container) return false;
+                        if (this._activeContainer !== container ||
+                            !document.contains(this._activeContainer) ||
+                            !this._htmlLayer ||
+                            !this._svgLayer) {
+                            this._activeContainer = container;
+                            this._htmlLayer = container.querySelector('.diagram-html-layer');
+                            this._svgLayer = container.querySelector('.diagram-svg-layer');
+                        }
+                        return !!(this._htmlLayer || this._svgLayer);
+                    },
+
+
                 };
+
+
 
     </script>
 

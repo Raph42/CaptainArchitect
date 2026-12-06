@@ -3002,6 +3002,9 @@
 
             StateHasChanged();
 
+            // Réinitialise le cache DOM du script JS pour le nouvel onglet
+            await JS.InvokeVoidAsync("diagramFastPan.resetCache");
+
             // Si cet onglet vient d'être chargé depuis une sauvegarde et n'avait pas encore été affiché,
             // on attend que Blazor monte son <DiagramCanvas> puis on restaure son Zoom et son Pan.
             if (_pendingTabViews.Remove(target.Id, out var view))
@@ -3014,7 +3017,7 @@
     }
 
 
-    private void AddNewTab()
+    private async Task AddNewTab()
     {
         var newTab = new FactoryTab
         {
@@ -3025,6 +3028,9 @@
         ActiveTab = newTab;
         FlowEngine.RegisterTabs(Tabs);
         StateHasChanged();
+
+        // Réinitialise le cache DOM du script JS pour le nouvel onglet
+        await JS.InvokeVoidAsync("diagramFastPan.resetCache");
     }
 
 
@@ -4060,6 +4066,9 @@
             // Force le rendu du <DiagramCanvas> de l'onglet actif avant d'appliquer son Zoom et son Pan
             StateHasChanged();
             await Task.Yield();
+
+            // Réinitialise le cache DOM du script JS pour le nouvel onglet actif
+            await JS.InvokeVoidAsync("diagramFastPan.resetCache");
 
             if (_pendingTabViews.Remove(ActiveTab.Id, out var activeView))
             {

@@ -193,6 +193,9 @@ public static class FlowEngine
 
         foreach (var node in allMachines)
         {
+            // Ignorer les machines en pause : elles ne consomment plus d'ouvriers ni d'électricité
+            if (node.IsPaused) continue;
+
             // Récupération des données réelles de la machine (Workers, Power)
             var machine = resourceService.GetMachine(node.CurrentMachineId);
 
