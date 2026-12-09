@@ -393,7 +393,7 @@ public static class FlowEngine
 
                 foreach (var sub in subscribers)
                 {
-                    decimal demand = sub.DownstreamDemandRate > 0 ? sub.DownstreamDemandRate : 9999m;
+                    decimal demand = sub.DownstreamDemandRate > 0 ? sub.DownstreamDemandRate : 0m;
                     subscriberDemands[sub] = demand;
                     totalBusDemand += demand;
                 }
@@ -473,7 +473,7 @@ public static class FlowEngine
             else if (targetPort.Parent is PortalNodeModel { Direction: PortalDirection.Export } targetExport)
             {
                 // Un portail Export réclame la somme des demandes de tous les onglets qui l'importent
-                demand = targetExport.DownstreamDemandRate > 0 ? targetExport.DownstreamDemandRate : 9999m;
+                demand = targetExport.DownstreamDemandRate > 0 ? targetExport.DownstreamDemandRate : 0m;
             }
 
             targetDemands[targetPort] = demand;
