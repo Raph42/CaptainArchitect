@@ -88,6 +88,9 @@ public class SavedNodeData
     // Nombre de machines / multiplicateur
     public decimal Multiplier { get; set; } = 1.0m;
 
+    // État de pause de la machine (true si mise en pause par l'utilisateur) ---
+    public bool IsPaused { get; set; } = false;
+
     public int? Level { get; set; }
 
     // Mode d'enrichissement sauvegardé pour le FastBreederReactor ("0", "1x", "3x")

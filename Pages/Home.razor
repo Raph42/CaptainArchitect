@@ -3697,7 +3697,10 @@
                         MachineId = node.CurrentMachineId,
                         Multiplier = node.Multiplier,
 
-                        // Sauvegarde du niveau d'utilisation (DataCenter, Réacteurs...) ---
+                        // Sauvegarde de l'état de pause de la machine
+                        IsPaused = node.IsPaused,
+
+                        // Sauvegarde du niveau d'utilisation (DataCenter, Réacteurs...)
                         Level = node.HasLevels ? node.CurrentLevel : null,
 
                         EnrichmentMode = node.HasEnrichmentModes ? node.CurrentEnrichment : null,
@@ -3901,7 +3904,10 @@
                         // Instanciation de la machine à sa position d'origine
                         var node = new MachineNodeModel(recipe, new Blazor.Diagrams.Core.Geometry.Point(savedNode.X, savedNode.Y))
                         {
-                            Multiplier = savedNode.Multiplier
+                            Multiplier = savedNode.Multiplier,
+
+                            // Restauration de l'état de pause de la machine
+                            IsPaused = savedNode.IsPaused
                         };
 
                         // Restauration du niveau (Tier) de la machine si necessaire
@@ -4517,6 +4523,7 @@
                 RecipeId = m.Recipe.RecipeId,
                 MachineId = m.CurrentMachineId,
                 Multiplier = m.Multiplier,
+                IsPaused = m.IsPaused,
                 Level = m.HasLevels ? m.CurrentLevel : null,
                 X = m.Position.X,
                 Y = m.Position.Y,
@@ -4652,7 +4659,10 @@
 
                 var node = new MachineNodeModel(recipe, new Blazor.Diagrams.Core.Geometry.Point(savedNode.X + offset, savedNode.Y + offset))
                 {
-                    Multiplier = savedNode.Multiplier
+                    Multiplier = savedNode.Multiplier,
+
+                    // Restaure l'état de pause lors du collage
+                    IsPaused = savedNode.IsPaused
                 };
 
                 if (!string.IsNullOrWhiteSpace(savedNode.MachineId) && node.CurrentMachineId != savedNode.MachineId)
