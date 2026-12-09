@@ -4797,7 +4797,14 @@
     {
         InvokeAsync(() =>
         {
-            Snackbar.Add("Connexion en double", Severity.Warning);
+            // Notification courte (1,5 s) et sans croix de fermeture, identique aux autres alertes du canvas
+            Snackbar.Add("Duplicate bus connection !", Severity.Warning, config =>
+            {
+                config.VisibleStateDuration = 1500;
+                config.ShowTransitionDuration = 200;
+                config.HideTransitionDuration = 200;
+                config.ShowCloseIcon = false;
+            });
         });
     }
 
