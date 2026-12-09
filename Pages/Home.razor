@@ -2910,6 +2910,9 @@
         // Abonnement au clic droit sur un badge de ressource pour ouvrir le menu rapide Storage / Bus
         ResourceService.OnResourceContextMenuRequested += HandleResourceBadgeContextMenu;
 
+        // Affiche une notification si l'utilisateur tente de relier 2 Import Bus du même Export sur la même entrée
+        ResourcePortModel.OnDuplicateBusConnectionAttempt += HandleDuplicateBusConnection;
+
         // 5. Calcul initial des flux
         FlowEngine.RecalculateFlows(Tabs, ResourceService);
 
@@ -3563,6 +3566,7 @@
         ResourceService.OnResourceFilterRequested -= HandleResourceFilterRequested;
         ResourceService.OnHelpRequested -= HandleHelpRequested;
         ResourceService.OnResourceContextMenuRequested -= HandleResourceBadgeContextMenu;
+        ResourcePortModel.OnDuplicateBusConnectionAttempt -= HandleDuplicateBusConnection;
         _dotNetRef?.Dispose();
     }
 
@@ -4785,5 +4789,16 @@
         });
     }
 
+
+    /// <summary>
+    /// Affiche une notification flottante lorsqu'une connexion en double depuis le même Export Bus est bloquée.
+    /// </summary>
+    private void HandleDuplicateBusConnection()
+    {
+        InvokeAsync(() =>
+        {
+            Snackbar.Add("Connexion en double", Severity.Warning);
+        });
+    }
 
 }

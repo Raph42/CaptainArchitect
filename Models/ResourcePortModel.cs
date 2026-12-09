@@ -15,6 +15,17 @@ public class ResourcePortModel : PortModel
     public string ProductId { get; }
     public PortDirection Direction { get; }
 
+    /// <summary>
+    /// Événement déclenché lorsqu'un utilisateur tente de relier deux Import Bus
+    /// issus du même Export Bus sur une même entrée.
+    /// </summary>
+    public static event Action? OnDuplicateBusConnectionAttempt;
+
+    /// <summary>
+    /// Anti-rebond pour éviter de spammer le message pendant le survol de la souris (mouse move).
+    /// </summary>
+    private static DateTime _lastWarningTime = DateTime.MinValue;
+
     public ResourcePortModel(string productId, NodeModel parent, PortDirection direction, PortAlignment alignment)
         : base(parent, alignment)
     {
@@ -60,6 +71,37 @@ public class ResourcePortModel : PortModel
         if (alreadyConnected)
             return false;
 
+        // 6. Interdire de relier 2 Import Bus issus du même Export Bus sur la même entrée
+        var outputPort = this.Direction == PortDirection.Output ? this : targetPort;
+        var inputPort = this.Direction == PortDirection.Input ? this : targetPort;
+
+        if (outputPort.Parent is PortalNodeModel { Direction: PortalDirection.Import } incomingImport
+            && !string.IsNullOrWhiteSpace(incomingImport.SourceExportPortalId))
+        {
+            // Vérifie tous les liens déjà branchés sur ce port d'entrée
+            bool sameExportAlreadyConnected = inputPort.Links.Any(link =>
+            {
+                var src = (link.Source as SinglePortAnchor)?.Port;
+                var tgt = (link.Target as SinglePortAnchor)?.Port;
+                var otherEnd = (src == inputPort) ? tgt : src;
+
+                return otherEnd?.Parent is PortalNodeModel { Direction: PortalDirection.Import } existingImport
+                       && existingImport.Id != incomingImport.Id
+                       && existingImport.SourceExportPortalId == incomingImport.SourceExportPortalId;
+            });
+
+            if (sameExportAlreadyConnected)
+            {
+                // Affiche le message une seule fois par tentative (évite le spam au survol)
+                if ((DateTime.UtcNow - _lastWarningTime).TotalSeconds > 1.5)
+                {
+                    _lastWarningTime = DateTime.UtcNow;
+                    OnDuplicateBusConnectionAttempt?.Invoke();
+                }
+
+                return false;
+            }
+        }
 
         return true;
     }
