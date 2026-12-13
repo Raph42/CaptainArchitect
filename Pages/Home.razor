@@ -1046,7 +1046,7 @@
                             <div class="d-flex align-center justify-space-between mb-1">
                                 <div class="d-flex align-center gap-2"
                                      style="min-width: 0;"
-                                     title="Left-click: filter recipes • Right-click: locate the producing machine">
+                                     title="Left-click: filter recipes • Right-click: locate the producing machine or Import Bus">
 
                                     <ResourceBadge ProductId="@item.ProductId"
                                                    OnRightClick="@(() => NavigateToNextProducer(item.ProductId))" />
@@ -4160,20 +4160,24 @@
     private string? _lastLocatedProductId;
     private int _lastLocatedProducerIndex = -1;
 
-    /// <summary>
-    /// Localise la machine qui produit la ressource demandée sur l'ensemble des onglets,
-    /// bascule sur son onglet, la sélectionne et centre la vue dessus.
-    /// Chaque clic droit consécutif sur la même ressource passe au producteur suivant.
+
+    /// Localise les sources d'approvisionnement de la ressource demandée sur l'ensemble des onglets
+    /// (machines actives productrices ET portails Import Bus liés à un canal),
+    /// bascule sur l'onglet correspondant, sélectionne l'élément et centre la vue dessus.
+    /// Chaque clic droit consécutif sur la même ressource passe à la source suivante en boucle.
     /// </summary>
     private async Task NavigateToNextProducer(string productId)
     {
         if (string.IsNullOrWhiteSpace(productId)) return;
 
-        // 1. Collecte toutes les machines actives qui produisent cette ressource (dans l'ordre des onglets)
-        var producers = new List<(FactoryTab Tab, MachineNodeModel Machine)>();
+        // 1. Collecte toutes les sources qui fournissent cette ressource (dans l'ordre des onglets) :
+        //    - Les machines actives qui produisent cette ressource
+        //    - Les portails Import Bus configurés pour cette ressource
+        var sources = new List<(FactoryTab Tab, NodeModel Node)>();
 
         foreach (var tab in Tabs)
         {
+            // A. Machines productrices actives dans cet onglet
             foreach (var machine in tab.Diagram.Nodes.OfType<MachineNodeModel>())
             {
                 if (machine.IsPaused) continue;
@@ -4184,15 +4188,26 @@
 
                 if (producesResource)
                 {
-                    producers.Add((tab, machine));
+                    sources.Add((tab, machine));
+                }
+            }
+
+            // B. Portails Import Bus injectant cette ressource dans cet onglet
+            foreach (var portal in tab.Diagram.Nodes.OfType<PortalNodeModel>())
+            {
+                if (portal.Direction == PortalDirection.Import &&
+                    string.Equals(portal.ProductId, productId, StringComparison.OrdinalIgnoreCase) &&
+                    !string.IsNullOrWhiteSpace(portal.SourceExportPortalId))
+                {
+                    sources.Add((tab, portal));
                 }
             }
         }
 
-        // Aucun producteur actif trouvé (ex: ressource uniquement importée ou en déficit total)
-        if (producers.Count == 0)
+        // Aucune machine productrice ni aucun Import Bus trouvé pour cette ressource
+        if (sources.Count == 0)
         {
-            Snackbar.Add("No active machine produces this resource.", Severity.Info, config =>
+            Snackbar.Add("No active producer or Import Bus provides this resource.", Severity.Info, config =>
             {
                 config.VisibleStateDuration = 1500;
                 config.ShowCloseIcon = false;
@@ -4200,10 +4215,10 @@
             return;
         }
 
-        // 2. Détermine l'index de la cible (incrémente si clic consécutif sur la même ressource)
+        // 2. Détermine l'index de la cible (incrémente si clic droit consécutif sur la même ressource)
         if (string.Equals(_lastLocatedProductId, productId, StringComparison.OrdinalIgnoreCase))
         {
-            _lastLocatedProducerIndex = (_lastLocatedProducerIndex + 1) % producers.Count;
+            _lastLocatedProducerIndex = (_lastLocatedProducerIndex + 1) % sources.Count;
         }
         else
         {
@@ -4211,21 +4226,21 @@
             _lastLocatedProducerIndex = 0;
         }
 
-        var (targetTab, targetMachine) = producers[_lastLocatedProducerIndex];
+        var (targetTab, targetNode) = sources[_lastLocatedProducerIndex];
 
-        // 3. Bascule vers l'onglet de la machine si ce n'est pas l'onglet actif
-        // (await garantit que la restauration éventuelle du Zoom/Pan de l'onglet est terminée avant de centrer la caméra)
+        // 3. Bascule vers l'onglet de la cible si ce n'est pas l'onglet actif
+        //    (await garantit que la restauration éventuelle du Zoom/Pan de l'onglet est terminée avant de centrer la caméra)
         if (ActiveTab?.Id != targetTab.Id)
         {
             await SelectTab(targetTab.Id);
         }
 
-        // 4. Désélectionne les autres nœuds et sélectionne la machine cible
+        // 4. Désélectionne les autres nœuds et sélectionne la machine ou l'Import Bus cible
         targetTab.Diagram.UnselectAll();
-        targetTab.Diagram.SelectModel(targetMachine, unselectOthers: true);
+        targetTab.Diagram.SelectModel(targetNode, unselectOthers: true);
 
-        // 5. Centre la caméra du diagramme sur la machine cible
-        CenterCameraOnNode(targetTab.Diagram, targetMachine);
+        // 5. Centre la caméra du diagramme sur le nœud cible (gère déjà MachineNodeModel et PortalNodeModel)
+        CenterCameraOnNode(targetTab.Diagram, targetNode);
     }
 
 
