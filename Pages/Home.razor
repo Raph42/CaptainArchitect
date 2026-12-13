@@ -289,7 +289,7 @@
         <div class="factory-bus-bar d-flex align-center justify-space-between w-100 px-2 py-1"
              style="@($"{(_drawerOpen ? "padding-left: 348px !important;" : "padding-left: 54px !important;")} {(_summaryDrawerOpen ? "padding-right: 268px !important;" : "padding-right: 54px !important;")}")">
             
-             <!-- Côté gauche : Menu pour ajouter un stockage avec filtre de recherche intégré -->
+            <!-- Côté gauche : Menu pour ajouter un stockage avec filtre de recherche intégré -->
             <div class="d-flex align-center">
                 <MudMenu Label="Add Storage"
                          StartIcon="@Icons.Material.Filled.Inventory2"
@@ -427,7 +427,7 @@
                          @ondrop="@(() => OnTabDrop(tab))"
                          @ondragend="OnTabDragEnd">
 
-                         <!-- Icône de ressource si une icône a été choisie pour cet onglet -->
+                        <!-- Icône de ressource si une icône a été choisie pour cet onglet -->
                         @if (!string.IsNullOrWhiteSpace(tab.IconProductId) && ProductDict.TryGetValue(tab.IconProductId, out var tabProd))
                         {
                             <img src="@GetProductImagePath(tabProd)"
@@ -497,8 +497,11 @@
                     <CascadingValue Name="AllFactoryTabs" Value="Tabs">
                         <!-- Utilisation de la référence mise en cache _selectTabCallback -->
                         <CascadingValue Name="SelectTabCallback" Value="_selectTabCallback">
-                            <!-- @key force Blazor à remonter proprement le canvas lors d'un changement d'onglet -->
-                            <DiagramCanvas @key="ActiveTab.Id" Class="diagram-container" />
+                            <!-- Callback pour basculer sur l'onglet source ET centrer la caméra sur le portail Export -->
+                            <CascadingValue Name="JumpToExportPortalCallback" Value="_jumpToExportPortalCallback">
+                                <!-- @key force Blazor à remonter proprement le canvas lors d'un changement d'onglet -->
+                                <DiagramCanvas @key="ActiveTab.Id" Class="diagram-container" />
+                            </CascadingValue>
                         </CascadingValue>
                     </CascadingValue>
                 </CascadingValue>
@@ -1126,31 +1129,31 @@
         display: inline-block;
     }
 
-        .factory-tab-chip:hover {
-            border-color: #71717a;
-            color: #f4f4f5;
-        }
+    .factory-tab-chip:hover {
+        border-color: #71717a;
+        color: #f4f4f5;
+    }
 
-        .factory-tab-chip.active {
-            background: #27272a;
-            border-color: #38bdf8;
-            color: #ffffff;
-            font-weight: 600;
-            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
-        }
+    .factory-tab-chip.active {
+        background: #27272a;
+        border-color: #38bdf8;
+        color: #ffffff;
+        font-weight: 600;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
 
-        /* Style visuel de l'onglet en cours de déplacement (Drag) */
-        .factory-tab-chip.dragging {
-            opacity: 0.45;
-            border-style: dashed;
-        }
+    /* Style visuel de l'onglet en cours de déplacement (Drag) */
+    .factory-tab-chip.dragging {
+        opacity: 0.45;
+        border-style: dashed;
+    }
 
-        /* Indicateur visuel sur l'onglet cible lors du survol (Drop) */
-        .factory-tab-chip.drag-over {
-            border-left: 3px solid #38bdf8 !important;
-            background: #2e323b !important;
-            transform: translateX(2px);
-        }
+    /* Indicateur visuel sur l'onglet cible lors du survol (Drop) */
+    .factory-tab-chip.drag-over {
+        border-left: 3px solid #38bdf8 !important;
+        background: #2e323b !important;
+        transform: translateX(2px);
+    }
 
     /* Icône de ressource affichée à gauche du nom de l'onglet */
     .tab-resource-icon {
@@ -1249,7 +1252,7 @@
         overflow-y: auto;
         padding-right: 4px;
         /* Espace supplémentaire en bas pour que la dernière carte soit entièrement visible
-           lorsque l'ascenseur est descendu au maximum */
+               lorsque l'ascenseur est descendu au maximum */
         padding-bottom: 32px;
     }
 
@@ -1446,7 +1449,7 @@
 
 
     /* Promotion sur calque GPU des couches HTML et SVG de Blazor.Diagrams
-       pour un déplacement (Pan) et un zoom fluides même avec des centaines d'éléments */
+           pour un déplacement (Pan) et un zoom fluides même avec des centaines d'éléments */
     ::deep .diagram-html-layer,
     ::deep .diagram-svg-layer {
         will-change: transform;
@@ -1454,8 +1457,8 @@
     }
 
     /* OPTIMISATION PAN, ZOOM & DÉPLACEMENT DE MACHINE :
-           Pendant le mouvement géré côté JS, passe les tuyaux en optimizeSpeed
-           et allège les ombres des cartes. Au relâchement, repasse automatiquement en geometricPrecision. */
+               Pendant le mouvement géré côté JS, passe les tuyaux en optimizeSpeed
+               et allège les ombres des cartes. Au relâchement, repasse automatiquement en geometricPrecision. */
     .diagram-container.gpu-panning {
         cursor: grabbing !important;
     }
@@ -1545,8 +1548,8 @@
     }
 
     /* =========================================================================
-           COMPACTAGE DU SÉLECTEUR ALL / DEFICIT / SURPLUS DANS LE BILAN DROIT
-           ========================================================================= */
+               COMPACTAGE DU SÉLECTEUR ALL / DEFICIT / SURPLUS DANS LE BILAN DROIT
+               ========================================================================= */
     .summary-toggle-group .mud-toggle-item {
         flex: 1 1 0 !important;
         min-width: 0 !important;
@@ -1565,9 +1568,9 @@
 
 
     /* =========================================================================
-       NEUTRALISATION DES CLICS SUR LES FENÊTRES D'INFO (MUDSNACKBAR)
-       Le curseur traverse la notification sans déclencher de fermeture ni bloquer le canvas
-       ========================================================================= */
+           NEUTRALISATION DES CLICS SUR LES FENÊTRES D'INFO (MUDSNACKBAR)
+           Le curseur traverse la notification sans déclencher de fermeture ni bloquer le canvas
+           ========================================================================= */
     ::deep .mud-snackbar-container,
     ::deep .mud-snackbar {
         pointer-events: none !important;
@@ -1575,8 +1578,8 @@
     }
 
     /* =========================================================================
-       RECTANGLE DE MULTI-SÉLECTION (SHIFT + MAINTIEN CLIC SOURIS)
-       ========================================================================= */
+           RECTANGLE DE MULTI-SÉLECTION (SHIFT + MAINTIEN CLIC SOURIS)
+           ========================================================================= */
     .selection-marquee-box {
         position: absolute;
         border: 1.5px dashed #38bdf8;
@@ -1587,14 +1590,14 @@
     }
 
     /* Désactive les événements de survol sur les machines et tuyaux pendant le tracé du cadre
-       pour éviter les calculs DOM inutiles sous le curseur */
+           pour éviter les calculs DOM inutiles sous le curseur */
     .box-selecting-active .diagram-container {
         pointer-events: none !important;
     }
 
     /* =========================================================================
-               MENU CONTEXTUEL FAÇON WINDOWS (CLIC DROIT SUR LE DIAGRAMME)
-               ========================================================================= */
+                   MENU CONTEXTUEL FAÇON WINDOWS (CLIC DROIT SUR LE DIAGRAMME)
+                   ========================================================================= */
     .win-context-backdrop {
         /* position: fixed couvre tout l'écran et permet de fermer le menu au moindre clic extérieur */
         position: fixed;
@@ -1605,7 +1608,7 @@
 
     .win-context-menu {
         /* position: fixed utilise directement les coordonnées écran (ClientX / ClientY) du curseur,
-               sans jamais être faussé par le zoom, le Pan ou l'élément enfant cliqué */
+                   sans jamais être faussé par le zoom, le Pan ou l'élément enfant cliqué */
         position: fixed;
         z-index: 1300;
         min-width: 215px;
@@ -1757,6 +1760,9 @@
 
     // Callback mis en cache une seule fois pour éviter de notifier inutilement les composants enfants via CascadingValue
     private EventCallback<string> _selectTabCallback;
+
+    // Callback mis en cache pour naviguer vers l'onglet d'origine ET centrer la vue sur le portail Export
+    private EventCallback<(string TabId, string PortalId)> _jumpToExportPortalCallback;
 
     // Liste mise en cache des recettes filtrées (évite de refiltrer et d'allouer une liste à chaque rendu)
     private List<Recipe>? _cachedFilteredRecipes;
@@ -2844,6 +2850,7 @@
     {
         // initialise le callback stable
         _selectTabCallback = EventCallback.Factory.Create<string>(this, SelectTab);
+        _jumpToExportPortalCallback = EventCallback.Factory.Create<(string TabId, string PortalId)>(this, JumpToExportPortalAsync);
 
         // 1. Création immédiate du premier onglet AVANT tout 'await'
         // Garantit que ActiveTab et Diagram ne sont jamais null lors du premier rendu Blazor
@@ -4087,7 +4094,7 @@
 
 
             //Snackbar.Add($"Diagram successfully loaded ({Tabs.Count} tab(s)) !", Severity.Success);
-        
+
             // =========================================================================
             // NOTIFICATION DE CHARGEMENT : durée courte (1,5s) et clic désactivé
             // =========================================================================
@@ -4106,7 +4113,7 @@
                 // Supprime toute action au clic sur la notification
                 config.OnClick = null;
             });
-        
+
         }
         catch (Exception ex)
         {
@@ -4221,15 +4228,53 @@
         CenterCameraOnNode(targetTab.Diagram, targetMachine);
     }
 
+
+    /// <summary>
+    /// Bascule vers l'onglet contenant le portail Export source,
+    /// sélectionne ce portail et centre la caméra du diagramme dessus.
+    /// </summary>
+    private async Task JumpToExportPortalAsync((string TabId, string PortalId) target)
+    {
+        // 1. Recherche de l'onglet cible contenant le portail Export
+        var targetTab = Tabs.FirstOrDefault(t => t.Id == target.TabId);
+        if (targetTab == null) return;
+
+        // 2. Bascule sur l'onglet source s'il n'est pas déjà actif
+        //    (await SelectTab attend le montage du DiagramCanvas et restaure son Zoom/Pan sauvegardé)
+        if (ActiveTab?.Id != targetTab.Id)
+        {
+            await SelectTab(targetTab.Id);
+        }
+
+        // 3. Recherche du portail Export dans cet onglet
+        var exportPortal = targetTab.Diagram.Nodes
+            .OfType<PortalNodeModel>()
+            .FirstOrDefault(p => p.Id == target.PortalId);
+
+        if (exportPortal != null)
+        {
+            // 4. Désélectionne les autres nœuds et sélectionne le portail Export (contour doré)
+            targetTab.Diagram.UnselectAll();
+            targetTab.Diagram.SelectModel(exportPortal, unselectOthers: true);
+
+            // 5. Centre la caméra du diagramme sur le portail Export
+            CenterCameraOnNode(targetTab.Diagram, exportPortal);
+        }
+    }
+
     /// <summary>
     /// Déplace le panoramique (Pan) du diagramme pour placer le centre du nœud
     /// au milieu de la fenêtre visible (en tenant compte du zoom actuel).
     /// </summary>
     private void CenterCameraOnNode(BlazorDiagram diagram, NodeModel node)
     {
-        // Dimensions réelles du nœud ou valeurs par défaut de MachineNodeWidget (330x160)
-        double nodeWidth = node.Size?.Width ?? 330.0;
-        double nodeHeight = node.Size?.Height ?? 160.0;
+        // Dimensions réelles du nœud ou valeurs par défaut selon le type de carte
+        // (Portail Bus : 285x90, Stockage : 260x100, Machine : 350x160)
+        double defaultWidth = node is PortalNodeModel ? 285.0 : (node is StorageNodeModel ? 260.0 : 350.0);
+        double defaultHeight = node is PortalNodeModel ? 90.0 : (node is StorageNodeModel ? 100.0 : 160.0);
+
+        double nodeWidth = node.Size?.Width ?? defaultWidth;
+        double nodeHeight = node.Size?.Height ?? defaultHeight;
 
         // Centre géométrique du nœud dans le repère du diagramme
         double nodeCenterX = node.Position.X + (nodeWidth / 2.0);
@@ -4247,7 +4292,6 @@
         diagram.SetPan(newPanX, newPanY);
         diagram.Refresh();
     }
-
 
 
 

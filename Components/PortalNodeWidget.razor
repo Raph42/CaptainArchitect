@@ -123,15 +123,19 @@
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
         user-select: none;
     }
-    .portal-card.portal-export {
-        border-color: #8b5cf6;
-    }
-    .portal-card.portal-import {
-        border-color: #06b6d4;
-    }
-    .portal-card.selected {
-        box-shadow: 0 0 0 2px #fbbf24;
-    }
+
+        .portal-card.portal-export {
+            border-color: #8b5cf6;
+        }
+
+        .portal-card.portal-import {
+            border-color: #06b6d4;
+        }
+
+        .portal-card.selected {
+            box-shadow: 0 0 0 2px #fbbf24;
+        }
+
     .portal-header {
         display: flex;
         align-items: center;
@@ -143,6 +147,7 @@
         border-top-right-radius: 6px;
         border-bottom: 1px solid #3f3f46;
     }
+
     .portal-type-badge {
         font-size: 0.62rem;
         font-weight: 800;
@@ -150,16 +155,19 @@
         border-radius: 3px;
         letter-spacing: 0.5px;
     }
+
     .portal-export .portal-type-badge {
         background: #8b5cf633;
         color: #c4b5fd;
         border: 1px solid #8b5cf6;
     }
+
     .portal-import .portal-type-badge {
         background: #06b6d433;
         color: #67e8f9;
         border: 1px solid #06b6d4;
     }
+
     .portal-name-input {
         background: #27272a;
         border: 1px solid #3f3f46;
@@ -170,9 +178,11 @@
         width: 165px;
         outline: none;
     }
-    .portal-name-input:focus {
-        border-color: #a78bfa;
-    }
+
+        .portal-name-input:focus {
+            border-color: #a78bfa;
+        }
+
     .portal-title {
         font-size: 0.75rem;
         font-weight: 600;
@@ -182,6 +192,7 @@
         white-space: nowrap;
         max-width: 165px;
     }
+
     .btn-delete {
         background: transparent;
         border: none;
@@ -190,6 +201,7 @@
         cursor: pointer;
         padding: 0 2px;
     }
+
     .portal-body {
         display: flex;
         align-items: center;
@@ -197,22 +209,26 @@
         padding: 8px 0;
         min-height: 58px;
     }
+
     .port-side {
         display: flex;
         align-items: center;
         gap: 6px;
     }
+
     .portal-center {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 3px;
     }
+
     .import-selector-zone {
         display: flex;
         align-items: center;
         gap: 6px;
     }
+
     .portal-select {
         background: #27272a;
         color: #f4f4f5;
@@ -222,6 +238,7 @@
         padding: 2px 4px;
         width: 100%;
     }
+
     .btn-jump-tab {
         background: #06b6d422;
         border: 1px solid #06b6d466;
@@ -235,27 +252,53 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .btn-jump-tab:hover {
-        background: #06b6d444;
-    }
+
+        .btn-jump-tab:hover {
+            background: #06b6d444;
+        }
+
     .rate-stack {
         display: flex;
         flex-direction: column;
         line-height: 1.15;
         font-size: 0.70rem;
     }
-    .text-left { text-align: left; }
-    .text-right { text-align: right; }
+
+    .text-left {
+        text-align: left;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
     .rate-label {
         font-size: 0.60rem;
         color: #a1a1aa;
         text-transform: uppercase;
     }
-    .rate-value { font-weight: bold; }
-    .in-rate { color: #38bdf8; }
-    .out-rate { color: #4ade80; }
-    .bus-rate { color: #c4b5fd; }
-    .demand-label { color: #f87171; font-size: 0.62rem; }
+
+    .rate-value {
+        font-weight: bold;
+    }
+
+    .in-rate {
+        color: #38bdf8;
+    }
+
+    .out-rate {
+        color: #4ade80;
+    }
+
+    .bus-rate {
+        color: #c4b5fd;
+    }
+
+    .demand-label {
+        color: #f87171;
+        font-size: 0.62rem;
+    }
+
     .portal-status {
         font-size: 0.62rem;
         font-weight: bold;
@@ -263,9 +306,18 @@
         border-radius: 3px;
         background: #27272a;
     }
-    .status-ok { color: #4ade80; }
-    .status-deficit { color: #f87171; }
-    .status-idle { color: #9ca3af; }
+
+    .status-ok {
+        color: #4ade80;
+    }
+
+    .status-deficit {
+        color: #f87171;
+    }
+
+    .status-idle {
+        color: #9ca3af;
+    }
 </style>
 
 @code {
@@ -276,6 +328,9 @@
 
     // Callback pour changer d'onglet actif au clic sur "↗ Onglet : ..."
     [CascadingParameter(Name = "SelectTabCallback")] public EventCallback<string> OnSelectTab { get; set; }
+
+    // Callback pour basculer sur l'onglet source ET centrer la caméra sur le portail Export
+    [CascadingParameter(Name = "JumpToExportPortalCallback")] public EventCallback<(string TabId, string PortalId)> OnJumpToExportPortal { get; set; }
 
     [Parameter] public PortalNodeModel Node { get; set; } = default!;
 
@@ -357,13 +412,25 @@
         RecalculateAllTabs();
     }
 
+
+    /// <summary>
+    /// Navigue vers l'onglet d'origine et centre la vue directement sur le portail Export lié.
+    /// </summary>
     private async Task JumpToSourceTab()
     {
-        if (LinkedExportInfo != null && OnSelectTab.HasDelegate)
+        if (LinkedExportInfo == null) return;
+
+        // Priorité au callback qui change d'onglet ET centre la caméra sur le portail Export
+        if (OnJumpToExportPortal.HasDelegate)
+        {
+            await OnJumpToExportPortal.InvokeAsync((LinkedExportInfo.Value.TabId, LinkedExportInfo.Value.Portal.Id));
+        }
+        else if (OnSelectTab.HasDelegate)
         {
             await OnSelectTab.InvokeAsync(LinkedExportInfo.Value.TabId);
         }
     }
+
 
     private void DeleteNode()
     {
