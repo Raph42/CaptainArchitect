@@ -246,6 +246,24 @@
             return true;
         }
 
+
+        // 1bis. SÉCURITÉ D'AFFICHAGE AU CHANGEMENT D'ONGLET :
+        //       Tant que Blazor.Diagrams n'a pas encore calculé le chemin SVG (<path>),
+        //       on autorise systématiquement le rendu pour éviter qu'un câble reste invisible
+        //       alors que sa pastille est déjà affichée.
+        //       Note : Paths est un tableau de SvgPathProperties.SvgPath, on teste donc != null sur Paths[0].
+        bool hasValidSvgPath = ResLink.PathGeneratorResult != null &&
+                               ResLink.PathGeneratorResult.Paths != null &&
+                               ResLink.PathGeneratorResult.Paths.Length > 0 &&
+                               ResLink.PathGeneratorResult.Paths[0] != null;
+
+        if (!hasValidSvgPath)
+        {
+            _lastGeometryHash = double.NaN;
+            return true;
+        }
+
+
         // 2. Calcule une signature géométrique rapide à partir des positions réelles des ports et sommets
         //    (contrairement à PathGeneratorResult, ces positions sont déjà à jour avant ShouldRender)
         double geomHash = 0.0;

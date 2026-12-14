@@ -9,7 +9,7 @@ public class LanguageService
     /// <summary>
     /// Version actuelle de l'application.
     /// </summary>
-    public const string AppVersion = "1.1.33";
+    public const string AppVersion = "1.1.34";
 
     /// <summary>
     /// Code de langue courante (par défaut "fr").

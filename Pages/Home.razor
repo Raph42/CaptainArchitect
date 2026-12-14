@@ -3015,12 +3015,22 @@
             // Réinitialise le cache DOM du script JS pour le nouvel onglet
             await JS.InvokeVoidAsync("diagramFastPan.resetCache");
 
+            // Laisse Blazor monter le <DiagramCanvas> et mesurer les ports (<PortRenderer>)
+            await Task.Yield();
+
             // Si cet onglet vient d'être chargé depuis une sauvegarde et n'avait pas encore été affiché,
-            // on attend que Blazor monte son <DiagramCanvas> puis on restaure son Zoom et son Pan.
+            // on restaure son Zoom et son Pan sauvegardés.
             if (_pendingTabViews.Remove(target.Id, out var view))
             {
-                await Task.Yield();
+                //await Task.Yield();
                 ApplyTabViewState(target, view.Zoom, view.PanX, view.PanY);
+            }
+
+            // Sécurité d'affichage : force chaque liaison de l'onglet à recalculer son tracé SVG
+            // maintenant que les ports sont mesurés dans le DOM (évite les liens invisibles au premier affichage)
+            foreach (var link in target.Diagram.Links)
+            {
+                link.Refresh();
             }
 
         }
