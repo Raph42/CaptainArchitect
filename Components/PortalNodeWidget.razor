@@ -90,7 +90,7 @@
                     @if (LinkedExportInfo != null)
                     {
                         <button class="btn-jump-tab" @onclick="JumpToSourceTab" title="Aller vers l'onglet @LinkedExportInfo.Value.TabName">
-                            ↗ Onglet : @LinkedExportInfo.Value.TabName
+                            ↗ Tab : @LinkedExportInfo.Value.TabName
                         </button>
                     }
                 </div>
@@ -109,6 +109,28 @@
             </div>
         }
     </div>
+
+    @* Liste des liens directs vers chaque portail Import abonné à cet Export *@
+    @if (Node.Direction == PortalDirection.Export)
+    {
+        var linkedImports = LinkedImportPortals.ToList();
+        @if (linkedImports.Count > 0)
+        {
+            <div class="export-imports-list" @onclick:stopPropagation="true" @onmousedown:stopPropagation="true">
+                @foreach (var imp in linkedImports)
+                {
+                    <button type="button"
+                            class="btn-jump-tab export-import-link"
+                            @onclick="@(() => JumpToImportPortal(imp.TabId, imp.Portal.Id))"
+                            title="Aller vers l'Import Bus dans l'onglet @imp.TabName (@imp.Portal.DistributedOutputRate.ToString("0.#")/m)">
+                        <span>↗ Tab : @imp.TabName</span>
+                        <span class="import-link-rate">@imp.Portal.DistributedOutputRate.ToString("0.#")/m</span>
+                    </button>
+                }
+            </div>
+        }
+    }
+
 </div>
 
 <style>
@@ -257,6 +279,42 @@
             background: #06b6d444;
         }
 
+    /* Zone affichant les raccourcis vers chaque Import Bus abonné à cet Export */
+    .export-imports-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px 8px;
+        border-top: 1px solid #3f3f46;
+        background: #17171c;
+        border-bottom-left-radius: 6px;
+        border-bottom-right-radius: 6px;
+    }
+
+    /* Bouton individuel pour sauter directement sur un Import Bus */
+    .export-import-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+        background: #8b5cf622;
+        border-color: #8b5cf666;
+        color: #ddd6fe;
+    }
+
+        .export-import-link:hover {
+            background: #8b5cf644;
+        }
+
+    /* Petit badge indiquant le débit injecté par cet Import Bus */
+    .import-link-rate {
+        font-size: 0.62rem;
+        font-weight: 700;
+        color: #4ade80;
+        flex-shrink: 0;
+    }
+
     .rate-stack {
         display: flex;
         flex-direction: column;
@@ -345,26 +403,55 @@
     private decimal _lastDemand = -1m;
     private string _lastChannelName = "";
     private bool _lastSelected;
+    private string _lastLinkedImportsSignature = "";
 
     protected override bool ShouldRender()
     {
         if (Node == null) return false;
 
+        // Signature des Imports abonnés (permet de rafraîchir l'Export si un Import est ajouté/supprimé/renommé)
+        string currentImportsSig = Node.Direction == PortalDirection.Export
+            ? string.Join("|", LinkedImportPortals.Select(x => $"{x.TabId}:{x.TabName}:{x.Portal.Id}:{x.Portal.DistributedOutputRate:0.##}"))
+            : "";
+
         if (Node.TotalInputRate != _lastIn ||
             Node.DistributedOutputRate != _lastOut ||
             Node.DownstreamDemandRate != _lastDemand ||
             Node.ChannelName != _lastChannelName ||
-            Node.Selected != _lastSelected)
+            Node.Selected != _lastSelected ||
+            currentImportsSig != _lastLinkedImportsSignature)
         {
             _lastIn = Node.TotalInputRate;
             _lastOut = Node.DistributedOutputRate;
             _lastDemand = Node.DownstreamDemandRate;
             _lastChannelName = Node.ChannelName;
             _lastSelected = Node.Selected;
+            _lastLinkedImportsSignature = currentImportsSig;
             return true;
         }
 
         return false;
+    }
+
+
+
+    // Liste de tous les portails Import (dans tous les onglets) abonnés à cet Export Bus
+    private IEnumerable<(string TabId, string TabName, PortalNodeModel Portal)> LinkedImportPortals
+    {
+        get
+        {
+            if (AllTabs == null || Node.Direction != PortalDirection.Export) yield break;
+
+            foreach (var tab in AllTabs)
+            {
+                foreach (var import in tab.Diagram.Nodes.OfType<PortalNodeModel>()
+                    .Where(p => p.Direction == PortalDirection.Import &&
+                                p.SourceExportPortalId == Node.Id))
+                {
+                    yield return (tab.Id, tab.Name, import);
+                }
+            }
+        }
     }
 
 
@@ -430,6 +517,24 @@
             await OnSelectTab.InvokeAsync(LinkedExportInfo.Value.TabId);
         }
     }
+
+
+    /// <summary>
+    /// Navigue vers l'onglet contenant l'Import Bus cliqué et centre la vue directement dessus.
+    /// </summary>
+    private async Task JumpToImportPortal(string targetTabId, string importPortalId)
+    {
+        // Réutilise le même callback de navigation + centrage caméra que pour les Exports
+        if (OnJumpToExportPortal.HasDelegate)
+        {
+            await OnJumpToExportPortal.InvokeAsync((targetTabId, importPortalId));
+        }
+        else if (OnSelectTab.HasDelegate)
+        {
+            await OnSelectTab.InvokeAsync(targetTabId);
+        }
+    }
+
 
 
     private void DeleteNode()
