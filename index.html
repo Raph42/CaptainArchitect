@@ -4,11 +4,28 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Balises SEO principales -->
+    <title>CaptainArchitect - Captain of Industry Calculator & Factory Planner</title>
+    <meta name="description" content="Interactive production chain calculator and visual factory layout planner for Captain of Industry. Plan machines, balance ratios, and optimize pipes and conveyors in real time." />
+    <meta name="keywords" content="Captain of Industry, calculator, factory planner, production chain, ratio calculator, CaptainArchitect, blueprint, layout" />
+    <meta name="author" content="Raph42" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://github.io" />
+
+    <!-- Balises Open Graph (aperçu lors du partage sur Discord, Reddit, etc.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CaptainArchitect - Captain of Industry Calculator & Factory Planner" />
+    <meta property="og:description" content="Visual node-based factory planner and real-time production ratio calculator for Captain of Industry." />
+    <meta property="og:url" content="https://github.io" />
+    <meta property="og:image" content="https://githubusercontent.com" />
+
+
     <title>Captain Architect</title>
     <!-- .github/workflows/deploy.yml   -->
     <!-- Pour remplacer <base href="/BlazorApp1/" /> par <base href="/BlazorApp1/" /> directement dans le dossier publié -->
     <base href="" />
-    <link href="_framework/dotnet.r8ilx020og.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-mzAzET0A0o0BaO3rg2V+elVDx6uze8kB3ocBa2ryQSI=" />
+    <link href="_framework/dotnet.fv66b5r25b.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-tUi4uxySYW6IvRRnwdqu0gHDCtejLDrjAyLLGY08F44=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -16,18 +33,18 @@
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.w3qd1tpl0e.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.fv66b5r25b.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.bbiwzaak48.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.r8ilx020og.js",
     "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.l54crp4aof.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
     "./_framework/blazor.webassembly.w3qd1tpl0e.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
-    "./_framework/dotnet.js": "sha256-mzAzET0A0o0BaO3rg2V+elVDx6uze8kB3ocBa2ryQSI=",
+    "./_framework/dotnet.fv66b5r25b.js": "sha256-tUi4uxySYW6IvRRnwdqu0gHDCtejLDrjAyLLGY08F44=",
+    "./_framework/dotnet.js": "sha256-tUi4uxySYW6IvRRnwdqu0gHDCtejLDrjAyLLGY08F44=",
     "./_framework/dotnet.native.bbiwzaak48.js": "sha256-SdDlvEu8c0iHGxmLq87F729/b/ZV4MXsRiYPEBeHugI=",
     "./_framework/dotnet.native.js": "sha256-SdDlvEu8c0iHGxmLq87F729/b/ZV4MXsRiYPEBeHugI=",
-    "./_framework/dotnet.r8ilx020og.js": "sha256-mzAzET0A0o0BaO3rg2V+elVDx6uze8kB3ocBa2ryQSI=",
     "./_framework/dotnet.runtime.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
     "./_framework/dotnet.runtime.l54crp4aof.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE="
   }
@@ -50,6 +67,12 @@
             <circle r="40%" cx="50%" cy="50%" />
         </svg>
         <div class="loading-progress-text"></div>
+
+        <!-- Contenu indexable par Google pendant le chargement de WebAssembly -->
+        <div style="text-align: center; padding-top: 20px; color: #888; font-family: Roboto, sans-serif;">
+            <h1 style="font-size: 1.2rem; margin-bottom: 0.5rem;">CaptainArchitect — Captain of Industry Production Calculator Planner</h1>
+            <p style="font-size: 0.9rem;">Visual factory layout planner and real-time ratio calculator.</p>
+        </div>
     </div>
 
     <div id="blazor-error-ui">
